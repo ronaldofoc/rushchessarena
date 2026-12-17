@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080f20"><title>RushChess Arena — Xadrez online</title>
+<style>
+:root{color-scheme:dark;--bg:#090b12;--surface:#10141e;--panel:#151a27;--panel2:#1a2030;--border:#282f40;--text:#f2f4fb;--muted:#929db3;--accent:#bbff6f;--accentText:#11190b;--danger:#ff7a8b;--shadow:0 20px 55px #0006;--light:#e3e5c9;--dark:#7a9973}
+:root[data-theme=light]{color-scheme:light;--bg:#eef1f5;--surface:#fff;--panel:#f7f9fb;--panel2:#e7ebf2;--border:#d8dee8;--text:#1d2636;--muted:#56647a;--accent:#386b18;--accentText:white;--danger:#c42c44;--shadow:0 15px 45px #26395112}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}a{color:var(--accent)}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}button:disabled{opacity:.45;cursor:not-allowed}button{border:0;background:none}h1,h2,h3,p{margin:0}h1{font-size:clamp(2rem,4vw,3.2rem);font-weight:760;letter-spacing:-.045em;line-height:1.1}h2{font-size:1.35rem;letter-spacing:-.025em}h3{font-size:1rem}small,.muted{color:var(--muted)}small{font-size:.83rem}.eyebrow{font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}.mono{font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums}.btn{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;border:1px solid var(--border);border-radius:12px;padding:.8rem 1.1rem;font-weight:700;background:var(--panel);min-height:46px;white-space:nowrap;transition:.15s}.btn:hover{background:var(--panel2);border-color:var(--muted)}.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accentText)}.btn.primary:hover{filter:brightness(1.08)}.btn.danger{color:var(--danger)}.btn.ghost{background:transparent}.icon-btn{padding:.55rem;width:42px;height:42px;border:1px solid var(--border);border-radius:11px;background:var(--panel);display:grid;place-items:center;font-size:1.18rem}.icon-btn:hover{background:var(--panel2)}.row{display:flex;gap:.7rem;align-items:center}.between{justify-content:space-between}.wrap{flex-wrap:wrap}.stack{display:grid;gap:1rem}.panel{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:1.3rem;box-shadow:var(--shadow)}.chip{font-size:.8rem;font-weight:700;padding:.32rem .62rem;border:1px solid var(--border);border-radius:100px;color:var(--muted);display:inline-flex;align-items:center;gap:.4rem}.chip.good{color:var(--accent);border-color:var(--accent)}.dot{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block;flex:none}.brand{display:flex;align-items:center;gap:.7rem;font-weight:900;letter-spacing:-.045em;font-size:1.43rem;white-space:nowrap}.brand-mark{display:grid;place-items:center;width:39px;height:39px;background:var(--accent);color:var(--accentText);font-size:1.85rem;line-height:1;border-radius:10px;box-shadow:0 0 20px #baff6b26}.brand span:last-child small{display:block;font-size:.65rem;letter-spacing:.15em;font-weight:700;line-height:1;color:var(--muted)}
+header{height:76px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(1rem,3vw,2.4rem);position:sticky;top:0;z-index:10}.header-actions{display:flex;align-items:center;gap:.65rem}.profile-button{display:flex;align-items:center;gap:.6rem;border:1px solid var(--border);background:var(--panel);border-radius:12px;padding:.35rem .7rem .35rem .35rem;max-width:230px}.profile-button b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.avatar{height:40px;width:40px;border-radius:12px;display:grid;place-items:center;background:var(--panel2);border:1px solid var(--border);font-size:1.4rem;flex:none}.avatar.large{width:54px;height:54px;font-size:1.8rem}.shell{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:calc(100vh - 76px)}aside{border-right:1px solid var(--border);background:var(--surface);padding:1.5rem 1rem;display:flex;flex-direction:column;gap:1rem;position:sticky;top:76px;height:calc(100dvh - 76px);overflow:auto}.nav{display:grid;gap:.5rem}.nav button{display:flex;align-items:center;gap:.85rem;text-align:left;border-radius:11px;padding:.8rem 1rem;color:var(--muted);font-weight:650}.nav button:hover{background:var(--panel)}.nav button.active{background:var(--panel2);color:var(--text);border-left:3px solid var(--accent);padding-left:.8rem}.nav-icon{font-size:1.3rem;width:1.6rem;text-align:center}.side-bottom{margin-top:auto;display:grid;gap:.7rem}.main{max-width:1440px;width:100%;margin:auto;padding:clamp(1rem,3vw,2.3rem);align-self:start}.page-head{margin-bottom:1.5rem;display:flex;gap:1rem;justify-content:space-between;align-items:end;flex-wrap:wrap}.page-head p{color:var(--muted);margin-top:.4rem}.grid-lobby{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(270px,.75fr);gap:1rem;align-items:start}.hero{position:relative;overflow:hidden;min-height:265px;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:1.5rem;padding:clamp(1.2rem,3vw,2rem);background:radial-gradient(ellipse at 100% 20%,#66894338 0,transparent 65%),var(--surface);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow)}.hero h2{font-size:clamp(1.8rem,3vw,2.75rem);line-height:1.07;margin:.45rem 0 .65rem;letter-spacing:-.04em}.hero p{color:var(--muted);margin:0 0 1.15rem;max-width:380px}.hero-board{transform:rotate(-8deg);position:relative;max-width:245px;margin:auto;width:100%;filter:drop-shadow(0 18px 30px #0005);border:7px solid #202a27;border-radius:10px;overflow:hidden}.hero-board .board{border-radius:3px}.hero-board .square{font-size:clamp(.8rem,2.5vw,1.8rem);pointer-events:none}.hero-board .coord{display:none}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem}.stat{border:1px solid var(--border);background:var(--surface);border-radius:14px;padding:.95rem;min-width:0}.stat b{display:block;font-size:clamp(1.35rem,2.8vw,2rem);font-variant-numeric:tabular-nums;line-height:1.25;letter-spacing:-.04em}.stat span{font-size:.8rem;color:var(--muted)}.section-head{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:.9rem}.empty{color:var(--muted);text-align:center;padding:2.1rem .65rem;border:1px dashed var(--border);border-radius:12px;display:grid;gap:.5rem;justify-items:center}.empty .empty-icon{font-size:2.5rem;color:var(--accent);line-height:1}.room{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.9rem;align-items:center;border-top:1px solid var(--border);padding:.9rem 0}.room:first-child{border-top:0}.room-name{font-weight:750;white-space:normal;overflow-wrap:anywhere}.room-sub{font-size:.83rem;color:var(--muted);margin-top:.2rem}.ranking-table{border-collapse:collapse;width:100%;font-size:.9rem}.ranking-table th{text-align:right;font-size:.75rem;color:var(--muted);font-weight:650;padding:.6rem .3rem;border-bottom:1px solid var(--border);white-space:nowrap}.ranking-table td{text-align:right;padding:.7rem .3rem;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}.ranking-table td:nth-child(1),.ranking-table th:nth-child(1){text-align:left}.ranking-table td:nth-child(2),.ranking-table th:nth-child(2){text-align:left}.rank-name{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rank-avatar{font-size:1.2rem;display:inline-block;margin-right:.4rem}.me-row{color:var(--accent)}.scroll-x{overflow-x:auto}.search{display:flex;gap:.5rem;align-items:center}.field{display:grid;gap:.35rem;min-width:0}.field label{font-size:.84rem;font-weight:700;color:var(--muted)}input,textarea,select{width:100%;border:1px solid var(--border);border-radius:10px;padding:.8rem .9rem;background:var(--panel);outline:none;min-width:0}input::placeholder,textarea::placeholder{color:var(--muted)}textarea{resize:vertical;min-height:110px}.field-hint{font-size:.8rem;color:var(--muted)}.search input{min-width:0}.form-actions{display:grid;gap:.65rem}.error{color:var(--danger);font-size:.86rem;white-space:pre-wrap}.notice{border-radius:12px;border:1px solid var(--border);background:var(--panel);padding:.8rem 1rem;color:var(--muted);font-size:.85rem}.notice b{color:var(--text)}.auth-wrap{min-height:calc(100dvh - 76px);display:grid;grid-template-columns:1fr minmax(360px,490px);max-width:1220px;margin:auto;gap:clamp(2rem,7vw,7rem);align-items:center;padding:clamp(1.5rem,4vw,4rem)}.auth-visual{display:grid;gap:1.4rem;justify-items:start;position:relative}.auth-visual h1{font-size:clamp(3rem,6vw,5.4rem);max-width:670px}.auth-visual h1 em{font-style:normal;color:var(--accent)}.auth-visual p{font-size:1.1rem;color:var(--muted);max-width:490px}.auth-visual-board{width:min(400px,80%);margin:1rem 1rem 0;transform:rotate(-8deg);border:10px solid #26332b;border-radius:14px;overflow:hidden;box-shadow:0 35px 70px #0006,0 0 90px #aaff6520}.auth-visual-board .square{font-size:clamp(1.1rem,4vw,2.6rem);pointer-events:none}.auth-visual-board .coord{display:none}.auth-card{padding:clamp(1.25rem,3vw,2rem);display:grid;gap:1.2rem}.auth-card h2{font-size:1.8rem}.auth-tabs{display:flex;background:var(--panel);border:1px solid var(--border);padding:4px;border-radius:12px}.auth-tabs button{flex:1;padding:.65rem;border-radius:8px;color:var(--muted);font-weight:750}.auth-tabs button.active{background:var(--panel2);color:var(--text)}.avatars{display:flex;flex-wrap:wrap;gap:.4rem}.avatar-option{height:46px;width:46px;display:grid;place-items:center;border:1px solid var(--border);border-radius:11px;background:var(--panel);font-size:1.45rem}.avatar-option.selected{border:2px solid var(--accent);background:var(--panel2)}.game-layout{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(300px,.85fr);gap:1.25rem;align-items:start}.game-main{min-width:0;max-width:min(760px,calc(100dvh - 315px));width:100%;margin:0 auto}.game-head{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.8rem}.playerbar{display:flex;justify-content:space-between;align-items:center;padding:.85rem .95rem;background:var(--surface);border:1px solid var(--border);border-radius:13px;margin:.65rem 0;gap:.6rem}.playerbar.turn{border-color:var(--accent)}.playerbar .label{font-size:.79rem;color:var(--muted)}.playerbar .name{font-weight:750;overflow-wrap:anywhere}.turn-indicator{font-size:.8rem;font-weight:750;color:var(--accent);white-space:nowrap}.board-frame{border:1px solid var(--border);padding:8px;background:var(--surface);border-radius:15px;box-shadow:var(--shadow);width:100%}.board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));aspect-ratio:1;overflow:hidden;border-radius:7px;container-type:inline-size;user-select:none;touch-action:manipulation}.square{position:relative;display:grid;place-items:center;aspect-ratio:1;min-width:0;padding:0;line-height:1;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",Arial,sans-serif;font-size:9cqw;box-shadow:none;border-radius:0;isolation:isolate}.square.l{background:var(--light)}.square.d{background:var(--dark)}.square.last{box-shadow:inset 0 0 0 100px #e8ea583d}.square.selected{box-shadow:inset 0 0 0 4px #d3ff29;background:#b0c95d}.square.check{background:#d95d68}.piece{position:relative;z-index:1;line-height:1;pointer-events:none}.piece.white{color:#fbfaf4;text-shadow:0 1px 0 #3c4144,1px 0 1px #252e31,-1px 0 1px #252e31,0 -1px 1px #252e31,0 3px 3px #0005}.piece.black{color:#17202b;text-shadow:0 1px 1px #fff3,0 2px 3px #0006}.square.legal:after{content:"";position:absolute;width:26%;height:26%;border-radius:50%;background:#16291a55;z-index:2;pointer-events:none}.square.capture:after{content:"";position:absolute;inset:3px;border:4px solid #24392680;border-radius:50%;z-index:2;pointer-events:none}.coord{position:absolute;font-family:system-ui;font-weight:800;font-size:2.3cqw;line-height:1;z-index:2;color:#182d27b8;pointer-events:none}.d .coord{color:#e9f9e5d9}.coord.file{bottom:3px;right:4px}.coord.rank{top:4px;left:4px}.statusbar{border-radius:13px;background:var(--panel);border:1px solid var(--border);padding:.85rem 1rem;margin-top:.75rem;font-weight:700;display:flex;align-items:center;gap:.6rem}.statusbar.mine{color:var(--accent);border-color:var(--accent)}.game-side{display:grid;align-content:start}.game-side .chat-panel{order:2}.game-side .layout-panel{order:3}.game-tools{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.75rem}.game-tools .btn{flex:1;font-size:.87rem;padding:.65rem}.swatches{display:grid;grid-template-columns:repeat(3,1fr);gap:.55rem}.swatch{border:1px solid var(--border);border-radius:10px;overflow:hidden;text-align:center;background:var(--panel);padding:.45rem;display:grid;gap:.3rem;justify-items:center;color:var(--muted);font-size:.75rem;font-weight:650}.swatch.selected{border:2px solid var(--accent);color:var(--text)}.swatch-demo{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);width:100%;height:30px;border-radius:5px;overflow:hidden}.swatch-demo span{display:block}.moves-box{height:132px;overflow:auto;border:1px solid var(--border);background:var(--panel);border-radius:10px}.move-row{display:grid;grid-template-columns:42px 1fr 1fr;padding:.42rem .65rem;border-bottom:1px solid var(--border);font-size:.86rem;font-variant-numeric:tabular-nums;gap:.4rem}.move-row span:first-child{color:var(--muted)}.moves-empty{padding:1rem;color:var(--muted);font-size:.86rem}.chat-window{height:165px;overflow:auto;display:flex;flex-direction:column;gap:.65rem;padding:.5rem .25rem;scrollbar-width:thin}.chat-msg{max-width:92%;align-self:flex-start}.chat-msg.mine{align-self:flex-end;text-align:right}.chat-msg .bubble{padding:.55rem .75rem;border-radius:11px;background:var(--panel2);font-size:.9rem;overflow-wrap:anywhere;white-space:pre-wrap}.chat-msg.mine .bubble{background:var(--accent);color:var(--accentText)}.chat-msg small{font-size:.73rem}.chat-form{display:flex;gap:.45rem}.chat-form input{padding:.65rem;min-width:0}.chat-form button{padding:.65rem}.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}.info-tile{border:1px solid var(--border);background:var(--panel);border-radius:11px;padding:.75rem}.info-tile b{display:block;font-size:1.15rem;line-height:1.25}.info-tile small{font-size:.75rem}.pin-line{display:flex;gap:.65rem;align-items:center;justify-content:space-between;margin-top:.75rem}.pin-code{font-size:1.2rem;letter-spacing:.13em;color:var(--accent);font-weight:800}.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;align-items:start}.theme-choice{display:grid;grid-template-columns:1fr 1fr;gap:.65rem}.theme-choice button{border:1px solid var(--border);border-radius:12px;background:var(--panel);padding:1rem;text-align:left;font-weight:700}.theme-choice button.selected{border:2px solid var(--accent)}dialog{border:1px solid var(--border);border-radius:18px;background:var(--surface);color:var(--text);max-width:min(540px,calc(100% - 1.5rem));width:100%;max-height:90dvh;overflow:auto;padding:1.35rem;box-shadow:var(--shadow)}dialog::backdrop{background:#05070bb8;backdrop-filter:blur(5px)}.dialog-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1rem}.dialog-head h2{font-size:1.35rem}.toast{position:fixed;right:1rem;bottom:1rem;z-index:50;max-width:min(420px,calc(100% - 2rem));background:var(--surface);border:1px solid var(--accent);border-radius:12px;box-shadow:var(--shadow);padding:.9rem 1.2rem;font-weight:650}.loading{opacity:.6;pointer-events:none}.mobile-nav{display:none}.hide{display:none!important}.board-disabled .square{cursor:default}.badge-count{background:var(--accent);color:var(--accentText);font-size:.72rem;padding:0 .45rem;border-radius:99px;margin-left:auto}.text-right{text-align:right}
+@media(max-width:1000px){.shell{grid-template-columns:190px minmax(0,1fr)}aside{padding:1rem .7rem}.grid-lobby{grid-template-columns:1fr}.game-layout{grid-template-columns:1fr}.game-main{max-width:640px}.game-side{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.game-side>*{min-width:0}.game-side .chat-panel{grid-column:1/-1}.auth-wrap{gap:2rem}}
+@media(max-width:700px){header{height:64px;padding:0 .85rem}.brand{font-size:1.24rem}.brand-mark{width:35px;height:35px;font-size:1.55rem}.header-actions{gap:.4rem}.profile-button b{display:none}.profile-button{padding:.25rem}.avatar{height:35px;width:35px}.header-mode{display:none}.shell{display:block;min-height:calc(100dvh - 64px)}aside{display:none}.main{padding:1rem .8rem 5.7rem}.mobile-nav{display:flex;justify-content:space-around;align-items:center;gap:.15rem;position:fixed;bottom:0;left:0;right:0;padding:.4rem .3rem max(.4rem,env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--border);z-index:15}.mobile-nav button{display:grid;justify-items:center;gap:.05rem;font-size:.72rem;color:var(--muted);padding:.35rem .45rem;font-weight:650;flex:1}.mobile-nav button span{font-size:1.25rem;line-height:1}.mobile-nav button.active{color:var(--accent)}.page-head{margin-bottom:1rem}.page-head h1{font-size:2rem}.hero{min-height:210px;padding:1rem;gap:.6rem;grid-template-columns:1.4fr .8fr}.hero p{font-size:.86rem}.hero h2{font-size:1.7rem}.hero-board{border-width:4px}.hero .btn{font-size:.84rem;padding:.65rem .85rem;min-height:42px}.stats{grid-template-columns:repeat(2,1fr)}.stat{padding:.7rem}.game-side{grid-template-columns:1fr}.game-side .chat-panel{grid-column:auto}.game-layout{gap:.8rem}.board-frame{padding:4px;border-radius:10px}.board{border-radius:5px}.playerbar{padding:.55rem .65rem;margin:.5rem 0}.playerbar .avatar{width:42px;height:42px}.panel{padding:1rem;border-radius:14px}.settings-grid{grid-template-columns:1fr}.auth-wrap{display:flex;flex-direction:column;gap:1.2rem;padding:1.2rem .85rem 2rem;min-height:0}.auth-visual{gap:.45rem;width:100%;display:grid;grid-template-columns:1fr 100px;align-items:center}.auth-visual .eyebrow,.auth-visual p{grid-column:1}.auth-visual h1{font-size:2.3rem}.auth-visual p{font-size:.91rem}.auth-visual-board{grid-column:2;grid-row:1/4;width:100%;margin:0;border-width:4px}.auth-card{width:100%}.auth-visual-board .square{font-size:10cqw}.room{gap:.5rem}.room .btn{padding:.55rem .65rem;font-size:.82rem}.toast{bottom:5rem}.game-head .btn{font-size:.82rem;padding:.5rem .7rem}.pin-code{font-size:1rem}.rank-name{max-width:130px}}
+@media(max-width:390px){.hero{grid-template-columns:1fr}.hero-board{display:none}.game-tools .btn{font-size:.76rem;padding:.55rem}.header-actions .profile-button{border:0}.turn-indicator{font-size:.7rem}.avatar-option{height:41px;width:41px}.game-head h2{font-size:1.15rem}}
+/* RushChess Arena — interface and playable board materials. */
+:root {
+  --bg:#080f20;--surface:#101b30;--panel:#152339;--panel2:#1b2c45;
+  --border:#2b3f5b;--text:#f3f8ff;--muted:#a3b4cf;
+  --accent:#79d9ff;--accent2:#a597ff;--accentText:#09203b;
+  --primary-grad:linear-gradient(135deg,#85e7ff 0%,#98b4ff 100%);
+  --shadow:0 18px 44px #03091455;
+  --frame:#182a43;--frame-edge:#476281;
+  --light:#d9f4f7;--dark:#6e99bc;
+}
+:root[data-theme=light] {
+  --bg:#eaf0fa;--surface:#ffffff;--panel:#f1f5fc;--panel2:#e5edf9;
+  --border:#d1dcec;--text:#172943;--muted:#5c6d88;
+  --accent:#2058b8;--accent2:#6845c7;--accentText:white;
+  --primary-grad:linear-gradient(135deg,#285dbd 0%,#5846bd 100%);
+  --shadow:0 14px 40px #34547714;
+  --frame:#e8eef7;--frame-edge:#b3c5dc;
+}
+body {
+  background:radial-gradient(ellipse at 85% 4%,#536bb72c,transparent 44%),
+             radial-gradient(ellipse at 10% 80%,#197aac12,transparent 44%),var(--bg);
+}
+header {background:var(--surface);box-shadow:0 3px 20px #00000014}
+.brand{letter-spacing:-.05em;font-size:1.48rem}
+.brand-mark{background:var(--primary-grad);color:var(--accentText);border:1px solid #b7edff9e;box-shadow:0 0 20px #66c5ff33, inset 0 1px 1px #fff6;border-radius:12px}
+.brand em{font-style:normal;color:var(--accent)}
+.brand span:last-child small{font-size:.66rem;letter-spacing:.27em;margin-top:.1rem}
+.btn.primary {background:var(--primary-grad);color:var(--accentText);border-color:transparent;box-shadow:0 4px 16px #4a8bd024,inset 0 1px 0 #fff5}
+.btn.primary:hover{filter:brightness(1.09)}
+.panel,.stat,.playerbar,.info-tile{background-image:linear-gradient(150deg,#86baff06,transparent 60%);}
+.nav button.active{box-shadow:inset 0 1px 0 #80baff14;background:linear-gradient(100deg,#75aaff1b,transparent),var(--panel2)}
+.hero{
+  background:radial-gradient(ellipse at 85% 40%,#5f9fe645,transparent 54%),
+             radial-gradient(ellipse at 95% -10%,#9b83ff38,transparent 65%),var(--surface);
+}
+.hero-board,.auth-visual-board{
+  background:linear-gradient(145deg,#90b4d4,#536b8a 36%,#16253f 90%);border-color:var(--frame-edge);
+  box-shadow:0 30px 50px #03091b55,0 0 55px #67a5fa23,inset 0 1px 0 #fff7;
+}
+.auth-visual-board{transform:rotate(-7deg);border-width:7px}
+.hero-board{transform:rotate(-7deg);border-width:5px;filter:none}
+.board-frame{background:linear-gradient(145deg,#a0c4e426,#101c3220),var(--frame);border-color:var(--frame-edge);box-shadow:var(--shadow),inset 0 1px 0 #d7edff4d;}
+.board{border-radius:7px;background:var(--dark);overflow:hidden;}
+.board .square, .swatch-demo .material-tile {--tile-color:var(--light);background-color:var(--tile-color);}
+.board .square.d, .swatch-demo .material-tile.d {--tile-color:var(--dark)}
+.board .square, .swatch-demo .material-tile {background-color:var(--tile-color);background-image:linear-gradient(145deg,#ffffff10,#0000000c);position:relative;isolation:isolate;}
+.board .square::before, .swatch-demo .material-tile::before {content:"";position:absolute;inset:0;z-index:0;pointer-events:none;}
+.board .piece{
+  text-rendering:optimizeLegibility;
+  filter:drop-shadow(0 2px 2px #0a18314f);
+}
+.board .piece.white {color:#fffefb;text-shadow:0 1px 0 #64728a,1px 0 1px #34445a,-1px 0 1px #34445a,0 -1px 1px #34445a,0 3px 2px #17243d48}
+.board .piece.black {color:#172339;text-shadow:0 -1px 0 #deecff91,1px 0 0 #eaf4ff5c,-1px 0 0 #eaf4ff5c,0 3px 2px #0a152a6e}
+/* Liquid Glass: each tile has a lens-like bevel, curved specular highlights and internal color. */
+:is(.board,.swatch-demo)[data-material^="liquid-"] :is(.square,.material-tile) {
+  background-image:radial-gradient(ellipse at 23% 5%,#ffffffb8,transparent 43%),
+    radial-gradient(ellipse at 96% 92%,#a0f8ff5e,transparent 44%),
+    linear-gradient(145deg,#ffffff29 5%,transparent 48%,#122b5c36 96%);
+}
+:is(.board,.swatch-demo)[data-material^="liquid-"] :is(.square,.material-tile)::before {
+  inset:3%;border-radius:15%;border:1px solid #ffffff85;
+  box-shadow:inset 1px 1px 2px #ffffffdb,inset -1px -2px 3px #173d7155,0 1px 2px #10244140;
+  background:linear-gradient(150deg,#ffffff41 0%,#ffffff0b 37%,transparent 59%,#c2f4ff25 100%);
+}
+:is(.board,.swatch-demo)[data-material="liquid-aurora"] :is(.square,.material-tile) {
+  background-image:radial-gradient(ellipse at 3% 0%,#d4ffffc9,transparent 50%),
+    radial-gradient(ellipse at 100% 96%,#b1a0ff9e,transparent 48%),
+    linear-gradient(125deg,#ffffff4f 4%,transparent 33%,#3c24613b 94%);
+}
+:is(.board,.swatch-demo)[data-material="liquid-aurora"] :is(.square,.material-tile)::before{
+  box-shadow:inset 1px 1px 2px #fff9,inset -1px -2px 4px #5537898f,0 1px 2px #3726594f;
+  border-color:#eeebffbb;
+}
+.board[data-material^="liquid-"]{box-shadow:inset 0 0 8px #c7e3ff8a}
+.board[data-material^="liquid-"] .piece.white{
+  text-shadow:0 -1px 0 #fff,0 1px 0 #7498b0,1px 0 1px #466781,-1px 0 1px #466781,0 4px 3px #35536e60;
+}
+.board[data-material^="liquid-"] .piece.black{color:#152947;text-shadow:0 -1px 0 #f2f9ffab,0 1px #325575,0 3px 3px #17395078}
+/* Smoked architectural glass: flat, polished surface with a diagonal reflection. */
+:is(.board,.swatch-demo)[data-material="smoked-glass"] :is(.square,.material-tile) {
+  background-image:linear-gradient(127deg,#ffffff60 0%,#ffffff18 23%,#ffffff00 30%,#ffffff20 31%,#ffffff07 53%,#031c392b 100%);
+}
+:is(.board,.swatch-demo)[data-material="smoked-glass"] :is(.square,.material-tile)::before{
+  inset:1px;border:1px solid #ffffff43;box-shadow:inset 0 1px 0 #ffffff9c,inset 0 -1px 0 #17324c75;
+}
+.board[data-material="smoked-glass"] .piece{filter:drop-shadow(1px 4px 2px #0c263f55)}
+/* Warm hardwood: fine grain, broad irregular ribbons and an oiled finish. */
+:is(.board,.swatch-demo)[data-material="wood"] :is(.square,.material-tile){
+  background-image:repeating-linear-gradient(5deg,#67300912 0px,#eff5d00d 2px,#6c360b18 3px,transparent 4px,transparent 8px),
+    repeating-linear-gradient(92deg,#ffe1a420 0%,transparent 13%,#6f30122d 28%,transparent 39%,#ffe2ad21 53%,transparent 69%,#5f2b1025 84%,transparent 100%),
+    linear-gradient(145deg,#fff2c724,transparent 45%,#36160725);
+}
+:is(.board,.swatch-demo)[data-material="wood"] :is(.square,.material-tile)::before{
+  box-shadow:inset 1px 1px 0 #fff6,inset -1px -1px 0 #4f250e39;
+}
+.board[data-material="wood"] .piece.black{color:#372517;text-shadow:0 -1px 0 #fff3a9a2,0 3px 3px #301708a3}
+.board[data-material="wood"] .piece.white{color:#fff8e8;text-shadow:0 -1px 0 #fff9,0 1px #987447,1px 0 1px #765733,-1px 0 1px #765733,0 4px 2px #51290e65}
+.board[data-material="wood"] .coord{color:#532f13d9}
+.board[data-material="wood"] .d .coord{color:#fff5dc}
+/* Polished marble: layered, asymmetric mineral veins with satin shine. */
+:is(.board,.swatch-demo)[data-material="marble"] :is(.square,.material-tile){
+  background-image:linear-gradient(122deg,transparent 28%,#52647b3b 30%,#8a9db65e 31%,transparent 34%,transparent 62%,#ffffff3b 64%,#2f46542a 65%,transparent 69%),
+    repeating-linear-gradient(157deg,transparent 0%,transparent 16%,#6d7e921d 17%,transparent 22%,transparent 38%),
+    radial-gradient(ellipse at 10% 25%,#ffffff66,transparent 66%),linear-gradient(135deg,#fff4,transparent 60%,#061e3124);
+}
+:is(.board,.swatch-demo)[data-material="marble"] :is(.square,.material-tile):nth-child(3n){
+  background-image:linear-gradient(41deg,transparent 13%,#60788c3b 15%,#839aab6b 17%,transparent 22%,transparent 67%,#ddeaf843 69%,#44546633 70%,transparent 75%),
+    repeating-linear-gradient(125deg,transparent 0%,transparent 20%,#71899a22 21%,transparent 24%,transparent 42%),
+    radial-gradient(ellipse at 75% 4%,#fffffc6e,transparent 58%);
+}
+:is(.board,.swatch-demo)[data-material="marble"] :is(.square,.material-tile)::before{box-shadow:inset 0 1px 0 #ffffff68,inset -1px -1px 0 #49576c40}
+.board[data-material="marble"] .piece.black{color:#152e38}
+/* Carbon 3D: true CSS perspective with a raised multi-layer edge and extruded-looking pieces. */
+:is(.board,.swatch-demo)[data-material="carbon-3d"] :is(.square,.material-tile){
+  background-image:repeating-linear-gradient(135deg,#0000000c 0px,#0000000c 2px,#ffffff08 3px,#ffffff08 5px),
+    linear-gradient(145deg,#f9fbff55,transparent 35%,#0d20353d 100%);
+}
+:is(.board,.swatch-demo)[data-material="carbon-3d"] :is(.square,.material-tile)::before{
+  inset:1px;box-shadow:inset 1px 1px #ffffff70,inset -1px -2px #172c465e;border-radius:2px;
+}
+.board[data-material="carbon-3d"]{
+ transform:perspective(850px) rotateX(20deg) scale(.92);transform-origin:center center;
+ border-radius:5px;box-shadow:0 5px 0 #a6bad2,0 9px 0 #536d8e,0 14px 0 #23384f,0 18px 0 #142236,0 25px 23px #000a;
+}
+.board[data-material="carbon-3d"] .piece.white{
+  color:#fffdf8;text-shadow:0 -1px 0 #fff,1px 0 0 #324760,-1px 0 0 #324760,0 1px 0 #8396ad,0 2px 0 #7189a6,0 3px 0 #597593,0 4px 0 #344e6e,0 6px 4px #1721369e;
+  transform:translateY(-3%) scaleY(1.07);
+}
+.board[data-material="carbon-3d"] .piece.black{
+  color:#21364d;text-shadow:0 -1px #c4e4ff8c,0 1px #172c43,0 2px #12273e,0 3px #0c1b30,0 4px #051222,0 7px 5px #0009;
+  transform:translateY(-3%) scaleY(1.07);
+}
+.board-frame:has(.board[data-material="carbon-3d"]){padding-bottom:14px;overflow:visible;}
+/* Move feedback stays readable on every material and theme. */
+.board .square.last::before {box-shadow:inset 0 0 0 100px #58cafb36,inset 0 0 0 2px #c6f7ff91}
+.board .square.last{box-shadow:none;}
+.board .square.selected{background-color:#76c0e4;box-shadow:inset 0 0 0 3px #fff;}
+.board .square.selected::before{inset:2px;border:2px solid #006bbd;border-radius:5px;box-shadow:inset 0 0 0 100px #3cc8ff27,0 0 0 1px #d5f1ff;}
+.board .square.check{background-color:#f18c9e;}
+.board .square.check::before{inset:1px;border:3px solid #f33f66;box-shadow:inset 0 0 0 100px #ff5a6c33;}
+.board .square.legal::after{background:#1243658d;border:1px solid #f1fcff70;}
+.board .square.capture::after{border:4px solid #1b6c9bb5;}
+.board .coord {color:#1b3550db}
+.board .d .coord{color:#f1f8ff;text-shadow:0 1px 2px #20395790}
+/* Material picker uses the same real tile shaders, not flat color swatches. */
+.swatches{gap:.55rem}
+.swatch{padding:.4rem .4rem .5rem;border-radius:12px;min-width:0;align-content:start;gap:.38rem;font-size:.8rem;line-height:1.18;text-wrap:balance}
+.swatch.selected{outline:2px solid var(--accent);outline-offset:-2px;border:1px solid var(--border);box-shadow:0 0 16px #74b9ff24}
+.swatch-demo{height:48px;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);border-radius:6px;border:1px solid #b7cbe148;box-shadow:0 3px 5px #0d1c3432}
+.swatch-demo .material-tile{display:grid;place-items:center;min-width:0;overflow:hidden}
+.swatch-demo .material-tile b{position:relative;z-index:1;font-family:"Segoe UI Symbol","Noto Sans Symbols 2",sans-serif;font-size:17px;line-height:1;color:#162942;text-shadow:0 1px #d6edff8c}
+.swatch-demo .material-tile b.preview-white{color:#fffdf7;text-shadow:0 1px 1px #192a42,1px 0 #20364a,-1px 0 #20364a}
+.swatch-demo[data-material="carbon-3d"]{transform:perspective(140px) rotateX(13deg) scale(.95);box-shadow:0 2px #7a9abc,0 4px #273b59,0 5px 4px #0005}
+.swatch-caption{font-weight:730;font-size:.79rem;min-height:2em;display:grid;align-items:center}
+@media(max-width:700px){
+ .brand{font-size:1.16rem}
+ .brand span:last-child small{font-size:.58rem}
+ .brand-mark{border-radius:10px}
+ .board[data-material="carbon-3d"]{transform:perspective(650px) rotateX(16deg) scale(.92)}
+ .swatch-caption{font-size:.8rem}
+ .swatch-demo{height:45px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+
+.admin-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-top:1px solid var(--border);padding:1rem 0}.admin-row-main{min-width:0;flex:1 1 270px;display:grid;gap:.35rem}.admin-row .btn{font-size:.82rem;padding:.6rem .8rem}.admin-uid{font-size:.75rem;color:var(--muted);overflow-wrap:anywhere}.admin-detail{font-size:.85rem}.admin-filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:.7rem;align-items:end}.chip.warn{color:#ffc17a;border-color:#b57535}:root[data-theme=light] .chip.warn{color:#a25113;border-color:#c78a55}.admin-stats .stat:nth-child(3) b,.admin-stats .stat:nth-child(4) b{color:var(--accent)}@media(max-width:700px){.admin-filters{grid-template-columns:1fr 1fr}.admin-filters .field:first-child{grid-column:1/-1}.admin-row .row.wrap{gap:.4rem}.mobile-nav button{padding:.3rem .2rem;font-size:.68rem}}
+
+.request-panel{margin-bottom:1rem;border-color:var(--accent)}
+.request-row{display:flex;justify-content:space-between;align-items:center;gap:.7rem;flex-wrap:wrap;border-top:1px solid var(--border);padding:.7rem 0}
+.room-actions{display:flex;justify-content:flex-end;align-items:stretch;gap:.45rem;flex-wrap:wrap}
+.event-card{position:relative;isolation:isolate;text-align:center;padding:1.2rem .25rem .35rem;display:grid;gap:1rem;justify-items:center;overflow:hidden}
+.event-icon{font-size:4rem;line-height:1.2;filter:drop-shadow(0 4px 18px #f5b84a70)}
+.event-card.win h2{color:var(--accent)}.event-card.loss h2{color:var(--danger)}.event-card h2{font-size:clamp(1.4rem,6vw,2rem)}.event-card .btn{width:100%;margin-top:.5rem}
+.confetti{position:absolute;z-index:-1;inset:0;pointer-events:none;overflow:hidden}.confetti i{position:absolute;display:block;top:-18px;width:8px;height:14px;border-radius:2px;animation:celebrate 2.9s linear both;animation-delay:var(--delay);left:var(--x);background:var(--c)}@keyframes celebrate{0%{transform:translateY(-25px) rotate(0);opacity:1}85%{opacity:1}100%{transform:translateY(340px) rotate(620deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.confetti i{animation:none;display:none}}
+@media(max-width:480px){.room{grid-template-columns:1fr}.room-actions{justify-content:stretch}.room-actions .btn{flex:1}.request-row .row.wrap{width:100%}.request-row .row.wrap .btn{flex:1}}
+</style></head><body>
+<header><div class="brand"><div class="brand-mark">♞</div><span>Rush<em>Chess</em><small>ARENA</small></span></div><div class="header-actions"><span id="headerMode" class="chip header-mode">Modo local</span><button id="themeToggle" class="icon-btn" title="Alternar tema" aria-label="Alternar tema">☀</button><button id="profileButton" class="profile-button hide" onclick="openProfile()"></button></div></header>
+<div id="app"></div><dialog id="modal"><div class="dialog-head"><h2 id="modalTitle"></h2><button class="icon-btn" aria-label="Fechar" onclick="closeModal()">×</button></div><div id="modalBody"></div></dialog><dialog id="eventModal" aria-labelledby="eventTitle"><div id="eventContent"></div></dialog><div class="toast hide" id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const AVATARS=['♞','♚','🦊','🐺','🦉','🐲','🤖','🦁','🐼','🐱','⚡','👾'];
+const THEMES=[['Liquid Glass Gelo','#d9f8ff','#75a8d3','liquid-ice'],['Liquid Glass Aurora','#e2e8ff','#a098dc','liquid-aurora'],['Vidro fumê','#cedfe7','#8199aa','smoked-glass'],['Madeira nobre','#f1d4a1','#ba885c','wood'],['Mármore','#e3eee9','#89aba6','marble'],['Carbono 3D','#d9e4f2','#7c98b2','carbon-3d']];
+const INITIAL='rnbqkbnrpppppppp................................PPPPPPPPRNBQKBNR';
+const glyph={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+const pieceNames={k:'Rei',q:'Dama',r:'Torre',b:'Bispo',n:'Cavalo',p:'Peão'};
+const idx=(r,c)=>r*8+c, valid=(r,c)=>r>=0&&r<8&&c>=0&&c<8, row=i=>Math.floor(i/8), col=i=>i%8;
+const color=p=>p==='.'?null:p===p.toUpperCase()?'w':'b', opposite=c=>c==='w'?'b':'w', type=p=>p.toLowerCase(), square=i=>'abcdefgh'[col(i)]+(8-row(i));
+function startPosition(){return {board:INITIAL,turn:'w',castle:'KQkq',ep:-1,half:0,full:1}}
+function attacked(board,i,by){
+  const r=row(i),c=col(i), pawn=by==='w'?'P':'p', knight=by==='w'?'N':'n',king=by==='w'?'K':'k';
+  for(const dc of [-1,1]){const rr=r+(by==='w'?1:-1),cc=c+dc;if(valid(rr,cc)&&board[idx(rr,cc)]===pawn)return true}
+  for(const [dr,dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]])if(valid(r+dr,c+dc)&&board[idx(r+dr,c+dc)]===knight)return true;
+  for(const [dr,dc] of [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]]){let rr=r+dr,cc=c+dc,dist=1;while(valid(rr,cc)){let p=board[idx(rr,cc)];if(p!=='.'){if(color(p)===by&&(p===king&&dist===1||type(p)==='q'||type(p)===(dr&&dc?'b':'r')))return true;break}rr+=dr;cc+=dc;dist++}}
+  return false
+}
+function inCheck(pos,c=pos.turn){const k=pos.board.indexOf(c==='w'?'K':'k');return k<0||attacked(pos.board,k,opposite(c))}
+function pseudo(pos,from){
+  const b=pos.board,p=b[from],c=color(p);if(!c||c!==pos.turn)return [];
+  const t=type(p),r=row(from),cc=col(from),out=[], add=(to,extra={})=>{const target=b[to];if(color(target)!==c&&type(target)!=='k')out.push({from,to,...extra})};
+  if(t==='p'){
+    const d=c==='w'?-1:1, end=c==='w'?0:7, home=c==='w'?6:1;
+    const pawnAdd=(to,extra={})=>{if(row(to)===end)for(const promotion of ['q','r','b','n'])add(to,{...extra,promotion});else add(to,extra)};
+    if(valid(r+d,cc)&&b[idx(r+d,cc)]==='.'){pawnAdd(idx(r+d,cc));if(r===home&&b[idx(r+2*d,cc)]==='.')add(idx(r+2*d,cc),{double:true})}
+    for(const dc of [-1,1])if(valid(r+d,cc+dc)){const to=idx(r+d,cc+dc);if(color(b[to])===opposite(c))pawnAdd(to);else if(to===pos.ep&&b[to]==='.'&&b[idx(r,cc+dc)]===(c==='w'?'p':'P'))pawnAdd(to,{enPassant:true})}
+    return out
+  }
+  if(t==='n'){for(const [dr,dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]])if(valid(r+dr,cc+dc))add(idx(r+dr,cc+dc));return out}
+  if(t==='k'){
+    for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)if((dr||dc)&&valid(r+dr,cc+dc))add(idx(r+dr,cc+dc));
+    const home=c==='w'?60:4, rook=c==='w'?'R':'r', right=c==='w'?'K':'k',left=c==='w'?'Q':'q';
+    if(from===home&&!inCheck(pos,c)){
+      if(pos.castle.includes(right)&&b[home+3]===rook&&b[home+1]==='.'&&b[home+2]==='.'&&!attacked(b,home+1,opposite(c))&&!attacked(b,home+2,opposite(c)))add(home+2,{castle:'k'});
+      if(pos.castle.includes(left)&&b[home-4]===rook&&b[home-1]==='.'&&b[home-2]==='.'&&b[home-3]==='.'&&!attacked(b,home-1,opposite(c))&&!attacked(b,home-2,opposite(c)))add(home-2,{castle:'q'});
+    }return out
+  }
+  const dirs=t==='b'?[[-1,-1],[-1,1],[1,-1],[1,1]]:t==='r'?[[-1,0],[1,0],[0,-1],[0,1]]:[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+  for(const [dr,dc] of dirs){let rr=r+dr,kk=cc+dc;while(valid(rr,kk)){const to=idx(rr,kk);add(to);if(b[to]!=='.')break;rr+=dr;kk+=dc}}return out
+}
+function applyMove(pos,m){
+  const b=pos.board.split(''),p=b[m.from],c=color(p),t=type(p),captured=b[m.to],oldCastle=pos.castle;let castle=oldCastle;
+  b[m.from]='.'; b[m.to]=m.promotion?(c==='w'?m.promotion.toUpperCase():m.promotion):p;
+  if(m.enPassant)b[m.to+(c==='w'?8:-8)]='.';
+  if(m.castle==='k'){b[m.from+1]=b[m.from+3];b[m.from+3]='.'}
+  if(m.castle==='q'){b[m.from-1]=b[m.from-4];b[m.from-4]='.'}
+  if(t==='k')castle=castle.replace(c==='w'?/[KQ]/g:/[kq]/g,'');
+  for(const [i,flag] of [[63,'K'],[56,'Q'],[7,'k'],[0,'q']])if(m.from===i||m.to===i)castle=castle.replace(flag,'');
+  return {board:b.join(''),turn:opposite(c),castle,ep:m.double?(m.from+m.to)/2:-1,half:t==='p'||captured!=='.'||m.enPassant?0:pos.half+1,full:pos.full+(c==='b'?1:0)}
+}
+function legalMoves(pos,from=null){const result=[];for(let i=0;i<64;i++){if(from!==null&&i!==from)continue;if(color(pos.board[i])!==pos.turn)continue;for(const m of pseudo(pos,i))if(!inCheck(applyMove(pos,m),pos.turn))result.push(m)}return result}
+function posKey(p){const ep=p.ep>=0&&legalMoves(p).some(m=>m.enPassant)?p.ep:-1;return [p.board,p.turn,p.castle,ep].join('|')}
+function materialDraw(board){const pieces=[...board].map((p,i)=>({p,i})).filter(x=>x.p!=='.'&&type(x.p)!=='k');if(!pieces.length)return true;if(pieces.length===1&&'bn'.includes(type(pieces[0].p)))return true;return pieces.every(x=>type(x.p)==='b')&&pieces.every(x=>(row(x.i)+col(x.i))%2===(row(pieces[0].i)+col(pieces[0].i))%2)}
+function describeMove(pos,m,next){let s;if(m.castle)s=m.castle==='k'?'O-O':'O-O-O';else{const p=type(pos.board[m.from]),take=pos.board[m.to]!=='.'||m.enPassant,letters={k:'R',q:'D',r:'T',b:'B',n:'C',p:''};let dis='';if(p!=='p'){const same=legalMoves(pos).filter(x=>x.to===m.to&&x.from!==m.from&&type(pos.board[x.from])===p);if(same.length)dis=same.every(x=>col(x.from)!==col(m.from))?square(m.from)[0]:same.every(x=>row(x.from)!==row(m.from))?square(m.from)[1]:square(m.from)}else if(take)dis=square(m.from)[0];s=letters[p]+dis+(take?'x':'')+square(m.to)+(m.promotion?'='+letters[m.promotion]:'')}if(inCheck(next))s+=legalMoves(next).length?'+':'#';return s}
+function gameResult(pos,keys){const moves=legalMoves(pos);if(!moves.length)return inCheck(pos)?{winner:opposite(pos.turn),reason:'Xeque-mate'}:{winner:'draw',reason:'Rei afogado'};if(materialDraw(pos.board))return{winner:'draw',reason:'Material insuficiente'};if(pos.half>=100)return{winner:'draw',reason:'Regra dos 50 movimentos'};const key=posKey(pos);if(keys.filter(x=>x===key).length>=3)return{winner:'draw',reason:'Repetição tripla'};return null}
+const STORE='neonchess-world-v1', CFG='ruchchess-firebase-rtdb-v1', SESSION='neonchess-demo-session-v1';
+const P='nc_players',G='nc_games',C='nc_chats',R='nc_requests',N='nc_notices';
+let requests={},notices={},noticeShown=null;
+const safeGet=(key,session=false)=>{try{return (session?sessionStorage:localStorage).getItem(key)}catch{return null}};
+const safeSet=(key,value,session=false)=>{try{const s=session?sessionStorage:localStorage;value===null?s.removeItem(key):s.setItem(key,value)}catch{throw Error('Este navegador não permite armazenamento local. Use outro navegador.')}};
+function readJSON(key,fallback,session=false){try{return JSON.parse(safeGet(key,session))??fallback}catch{return fallback}}
+// Para distribuir um HTML já configurado, substitua null pelo objeto firebaseConfig do seu projeto Web.
+const DEFAULT_FIREBASE_CONFIG = {"apiKey":"AIzaSyAMjM0fNHiptPSGEy9PKFOQv0_kxLe_cXc","authDomain":"rushchess-13a9d.firebaseapp.com","databaseURL":"https://rushchess-13a9d-default-rtdb.firebaseio.com","projectId":"rushchess-13a9d","storageBucket":"rushchess-13a9d.firebasestorage.app","messagingSenderId":"347023780831","appId":"1:347023780831:web:36f98407e420f14415f26a","measurementId":"G-L1EGEPD65G"};
+let config=DEFAULT_FIREBASE_CONFIG, mode='firebase', db=null, auth=null, firebaseInit=null, user=null, players={},games={}, chats=[], activeChat=null, page='lobby',viewPin=null, selected=null, orientation=null, authTab='login', avatarChoice=AVATARS[0], busy=false, pendingProfile=null, subscriptions=[], chatUnsub=null, oldProfile=null, toastTimer, boardTheme=Math.min(5,Math.max(0,Number(safeGet('neonchess-board')||0)||0)), siteTheme=safeGet('neonchess-theme')||'dark';
+document.documentElement.dataset.theme=siteTheme;
+function world(){return readJSON(STORE,{[P]:{},[G]:{},[C]:{}})}
+function clone(obj){return obj==null?obj:JSON.parse(JSON.stringify(obj))}
+function demoRefresh(){const w=world();players=w[P]||{};games=w[G]||{};requests=w[R]||{};notices=user?(w[N]?.[user.uid]||{}):{};chats=activeChat?(w[C]?.[activeChat]?.messages||[]):[];refresh()}
+window.addEventListener('storage',e=>{if(mode==='demo'&&e.key===STORE)demoRefresh()});
+const bc=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('neon-chess-local'):null;if(bc)bc.onmessage=()=>{if(mode==='demo')demoRefresh()};
+// Each online mutation is one atomic multi-path update. Database rules reject stale revisions.
+const ARENA='ruchchess_arena';
+const ADMIN_UID='fawOHjdMurYA3j6J9uD5gcOeNbH2';
+let networkConnected=false;
+const arrayData=x=>Array.isArray(x)?x.filter(x=>x!=null):x&&typeof x==='object'?Object.keys(x).sort((a,b)=>Number(a)-Number(b)).map(k=>x[k]):[];
+function normalizeDoc(c,v){if(!v||typeof v!=='object')return null;v=clone(v);if(c===G){v.moves=arrayData(v.moves);v.keys=arrayData(v.keys);v.moveCount=Number(v.moveCount??v.moves.length)}if(c===C)v.messages=arrayData(v.messages);return v}
+function normalizeCollection(c,v){return Object.fromEntries(Object.entries(v||{}).map(([id,x])=>[id,normalizeDoc(c,x)]).filter(([,x])=>x))}
+function dataRef(c,id){return db.ref(ARENA+'/'+c+(id?'/'+id:''))}
+function serverTime(){return {".sv":"timestamp"}}
+function isAdmin(){return mode==='firebase'&&config?.projectId==='rushchess-13a9d'&&auth?.currentUser?.uid===ADMIN_UID&&user?.uid===ADMIN_UID}
+function listenRef(ref,callback,error){ref.on('value',callback,error);return ()=>ref.off('value',callback)}
+async function cloudTransaction(fn){
+ if(!db||!auth?.currentUser)throw Error('Firebase não conectado. Entre na sua conta.');
+ const reads=new Map(),writes=new Map();
+ const key=(c,id)=>c+'/'+id;
+ const tx={
+  get:async(c,id)=>{const k=key(c,id);if(!reads.has(k)){const snap=await dataRef(c,id).get();reads.set(k,normalizeDoc(c,snap.val()))}return clone(reads.get(k))},
+  set:(c,id,value)=>writes.set(key(c,id),{c,id,value:clone(value)}),
+  del:(c,id)=>writes.set(key(c,id),{c,id,value:null})
+ };
+ const result=await fn(tx);if(!writes.size)return result;
+ const updates={};
+ for(const [k,w] of writes){
+  let v=w.value,old=reads.get(k);
+  if(v!==null){
+   // Joining a waiting chat deliberately does not read the host's private chat node.
+   let rev=old?Number(old.rev||0)+1:(w.c===C&&v.black&&!reads.has(k)?2:1);
+   v={...v,rev};
+   if(w.c===R||w.c===N)v.at=serverTime();
+   if(w.c===P)v.closedRev=Number(v.closedRev||0);
+   if(w.c===G){v.moveCount=Array.isArray(v.moves)?v.moves.length:0;v.updatedAt=serverTime();if(!old)v.createdAt=serverTime();if(old&&!old.startedAt&&v.startedAt)v.startedAt=serverTime()}
+  }
+  updates[k]=v;
+ }
+ try{await db.ref(ARENA).update(updates)}catch(e){
+   if(/permission.denied|permission_denied/i.test(String(e.code)+' '+String(e.message)))throw Error('Operação recusada pelo banco. A sala pode ter mudado ou as regras do Realtime Database ainda não foram publicadas. Atualize a página e tente novamente.');
+   throw e;
+ }
+ return result;
+}
+
+async function transaction(fn){if(mode==='firebase')return cloudTransaction(fn);
+ const run=async()=>{const w=world();for(const c of [P,G,C,R,N])w[c]??={};const parts=(c,id)=>[c,...id.split('/')];const getPath=(c,id)=>parts(c,id).reduce((o,k)=>o?.[k],w);const put=(c,id,value)=>{let o=w;const p=parts(c,id),last=p.pop();for(const k of p)o=o[k]??={};if(value===null)delete o[last];else o[last]=clone(value)};const value=await fn({get:async(c,id)=>clone(getPath(c,id)||null),set:put,del:(c,id)=>put(c,id,null)});safeSet(STORE,JSON.stringify(w));if(bc)bc.postMessage('changed');demoRefresh();return value};return navigator.locks?navigator.locks.request('neonchess-world',run):run()}
+const blankProfile=(uid,name,avatar)=>({uid,name:String(name).trim().slice(0,32)||'Jogador',avatar:AVATARS.includes(avatar)?avatar:AVATARS[0],activePin:'',played:0,wins:0,losses:0,draws:0});
+function stopListeners(){requests={};notices={};noticeShown=null;if($('eventModal')?.open)$('eventModal').close();networkConnected=false;subscriptions.forEach(f=>f());subscriptions=[];if(chatUnsub)chatUnsub();chatUnsub=null;activeChat=null;chats=[]}
+async function ensureProfile(uid,name,avatar){try{await transaction(async t=>{const p=await t.get(P,uid);if(!p)t.set(P,uid,blankProfile(uid,name,avatar))})}catch(e){if(mode==='firebase'&&db){try{const snap=await dataRef(P,uid).get();if(snap.exists())return}catch{}}throw e}}
+function listenDatabase(){
+ stopListeners();
+ subscriptions.push(
+  listenRef(db.ref('.info/connected'),s=>{networkConnected=s.val()===true;render()},()=>{networkConnected=false;render()}),
+  listenRef(dataRef(P),s=>{players=normalizeCollection(P,s.val());refresh()},e=>toast('Perfis: '+e.message,true)),
+  listenRef(dataRef(G),s=>{const existed=viewPin&&games[viewPin];games=normalizeCollection(G,s.val());if(page==='game'&&existed&&!games[viewPin]&&!participant(existed)){page='lobby';viewPin=null;toast('A partida foi encerrada.')}refresh()},e=>toast('Salas: '+e.message,true)),
+  listenRef(dataRef(R),s=>{requests=s.val()||{};render()},e=>toast('Solicitações: '+e.message,true)),
+  listenRef(dataRef(N,user.uid),s=>{notices=s.val()||{};render();presentNotice()},e=>toast('Avisos: '+e.message,true))
+ );
+}
+function setChatListener(pin){
+ if(activeChat===pin)return;activeChat=pin;chats=[];if(chatUnsub){chatUnsub();chatUnsub=null}if(!pin)return;
+ if(mode==='firebase')chatUnsub=listenRef(dataRef(C,pin),s=>{chats=normalizeDoc(C,s.val())?.messages||[];renderChat()},()=>{chats=[];renderChat()});
+ else chats=world()[C]?.[pin]?.messages||[];
+}
+function deadline(p,label,ms=15000){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(label+' — tempo limite excedido. Verifique a internet e as permissões do Firebase.')),ms)})]).finally(()=>clearTimeout(timer))}
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.async=true;const timer=setTimeout(()=>{s.remove();rej(Error('Tempo limite ao carregar SDK Firebase.'))},12000);s.onload=()=>{clearTimeout(timer);res()};s.onerror=()=>{clearTimeout(timer);s.remove();rej(Error('Não foi possível carregar SDK Firebase.'))};document.head.appendChild(s)})}
+let authErrorText='', profileTask=null;
+function showAuthError(e){authErrorText=translateAuth(e);if($('authError'))$('authError').textContent=authErrorText;else toast(authErrorText,true)}
+async function activateUser(u){if(!u)return;if(profileTask?.uid===u.uid)return profileTask.promise;const task={uid:u.uid};profileTask=task;task.promise=(async()=>{const pending=pendingProfile||{};await deadline(ensureProfile(u.uid,pending.name||u.displayName||u.email?.split('@')[0]||'Jogador',pending.avatar||AVATARS[0]),'Carregamento do perfil');const snap=await deadline(dataRef(P,u.uid).get(),'Leitura do perfil');if(!snap.exists())throw Error('Perfil não encontrado no banco.');if(auth.currentUser?.uid!==u.uid)return;user={uid:u.uid,email:u.email};players[u.uid]=normalizeDoc(P,snap.val());listenDatabase();render()})();try{return await task.promise}finally{if(profileTask===task)profileTask=null}}
+async function connectFirebase(){if(firebaseInit)return firebaseInit;firebaseInit=(async()=>{try{const base='https://www.gstatic.com/firebasejs/10.12.5/';const [f,A]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js')]);const app=f.getApps().find(x=>x.name==='rush-auth')||f.initializeApp(config,'rush-auth');let instance;try{instance=A.initializeAuth(app,{persistence:A.inMemoryPersistence})}catch(e){if(e.code!=='auth/already-initialized')throw e;instance=A.getAuth(app)}auth={get currentUser(){return instance.currentUser},signInWithEmailAndPassword:(e,p)=>A.signInWithEmailAndPassword(instance,e,p),createUserWithEmailAndPassword:(e,p)=>A.createUserWithEmailAndPassword(instance,e,p),signOut:()=>A.signOut(instance),sendPasswordResetEmail:e=>A.sendPasswordResetEmail(instance,e)};const D=await import(base+'firebase-database.js');const database=D.getDatabase(app);function wrap(r){return {get:()=>D.get(r),set:v=>D.set(r,v),update:v=>D.update(r,v),on:(event,cb,err)=>{const unsub=D.onValue(r,cb,err);listeners.set(cb,unsub)},off:(event,cb)=>{listeners.get(cb)?.();listeners.delete(cb)}}}const listeners=new Map();db={ref:path=>wrap(D.ref(database,path))};return true}catch(e){firebaseInit=null;throw e}})();return firebaseInit}
+function demoUser(email,name,avatar){const normalized=email.toLowerCase().trim();const uid='local_'+encodeURIComponent(normalized);return {uid,email:normalized,name,avatar}}
+async function loginDemo(email,name,avatar){const d=demoUser(email,name,avatar);user={uid:d.uid,email:d.email};await ensureProfile(d.uid,name||email.split('@')[0],avatar);safeSet(SESSION,JSON.stringify(user),true);page='lobby';viewPin=null;oldProfile=null;demoRefresh();render()}
+async function enterDemo(){if(mode==='firebase'){if(!confirm('Mudar para demonstração local? O projeto Firebase continuará salvo.'))return;if(auth?.currentUser)await auth.signOut();stopListeners()}mode='demo';safeSet('ruchchess-mode-rtdb-v1','demo');const existing=readJSON(SESSION,null,true);if(existing){user=existing;demoRefresh();render()}else await loginDemo('jogador.local@demo.invalid','Jogador local','♞')}
+function current(){return user?players[user.uid]:null}
+function currentRoom(){return viewPin?games[viewPin]:null}
+function ownColor(g){return g&&user?(g.white===user.uid?(!g.black&&g.hostColor==='b'?'b':'w'):g.black===user.uid?'b':null):null}
+function participant(g){return !!ownColor(g)}
+const localPractice=g=>mode==='demo'&&g?.practice===true&&g.white===user?.uid;
+function controlledColor(g){return localPractice(g)?g.pos.turn:ownColor(g)}
+function canMove(g){return !!(g&&g.black&&g.startedAt>0&&controlledColor(g)===g.pos.turn&&!busy)}
+function playerName(uid){return players[uid]?.name||'Jogador'}
+function playerAvatar(uid){return players[uid]?.avatar||'♞'}
+function timeLabel(ms){const min=Math.max(0,Math.floor((Date.now()-ms)/60000));return Math.floor(min/60)+'h '+String(min%60).padStart(2,'0')+'min'}
+function roomCount(g){return g.moves?.length||0}
+function randPin(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ',N='23456789',all=A+N;const vals=new Uint32Array(8);crypto.getRandomValues(vals);let s=A[vals[0]%A.length]+N[vals[1]%N.length];for(let i=2;i<8;i++)s+=all[vals[i]%all.length];return s}
+function newGame(pin,uid,practice=false){const pos=startPosition();return {pin,white:uid,black:'',createdAt:Date.now(),startedAt:0,pos,moves:[],keys:[posKey(pos)],drawOffer:'',practice}}
+function resultStats(p,outcome,counted){if(!p)return null;p={...p,activePin:''};if(counted){p.played++;if(outcome==='win')p.wins++;else if(outcome==='loss')p.losses++;else p.draws++}return p}
+async function complete(t,g,result,{cancel=false}={}){const wp=await t.get(P,g.white),bp=g.black?await t.get(P,g.black):null;const counted=!cancel&&!!bp&&!g.practice;
+ const whiteResult=result==='draw'?'draw':result==='w'?'win':'loss',blackResult=result==='draw'?'draw':result==='b'?'win':'loss';
+ if(counted){t.set(N,g.white+'/'+g.pin+'_result',{pin:g.pin,kind:whiteResult,at:Date.now()});t.set(N,g.black+'/'+g.pin+'_result',{pin:g.pin,kind:blackResult,at:Date.now()})}await clearRequests(t,g);
+ if(wp)t.set(P,g.white,{...resultStats(wp,whiteResult,counted),...(mode==='firebase'?{closedRev:Number(g.rev)}:{})});if(bp){if(g.practice&&g.black.startsWith('guest_'))t.del(P,g.black);else t.set(P,g.black,{...resultStats(bp,blackResult,counted),...(mode==='firebase'?{closedRev:Number(g.rev)}:{})})}t.del(C,g.pin);t.del(G,g.pin);
+}
+async function createGame(practice=false,choice='w'){if(!user)throw Error('Entre para criar uma sala.');if(practice&&mode!=='demo')throw Error('Modo local indisponível.');let pin;for(let tries=0;tries<5;tries++){pin=randPin();const ok=await transaction(async t=>{const p=await t.get(P,user.uid),exists=await t.get(G,pin);if(!p)throw Error('Perfil ainda não carregado.');if(p.activePin)throw Error('Você já tem uma sala ativa. Retome ou encerre a partida.');if(exists)return false;const game=newGame(pin,user.uid,practice);game.hostColor=choice;game.readyW=false;game.readyB=false;if(practice){game.black='guest_'+pin;game.startedAt=Date.now();t.set(P,game.black,{...blankProfile(game.black,'Convidado','🤖'),activePin:pin,guest:true})}t.set(G,pin,game);t.set(P,user.uid,{...p,activePin:pin});t.set(C,pin,{white:game.white,black:game.black,messages:[]});return true});if(ok){openGame(pin);toast(practice?'Partida local iniciada.':'Sala criada! Compartilhe o PIN.');return}}throw Error('Não foi possível gerar um PIN. Tente novamente.')}
+function requestMap(pin){return requests[pin]||{}}
+function outgoingRequests(){return Object.entries(requests).filter(([pin,rs])=>rs?.[user?.uid]&&games[pin]&&!games[pin].black).map(([pin])=>pin)}
+function requestNotice(t,pin,uid,kind){t.set(N,uid+'/'+pin+'_request',{pin,kind,at:Date.now()})}
+async function clearRequests(t,g,kind='closed',accepted=null){const rs=await t.get(R,g.pin)||{};for(const uid of Object.keys(rs)){requestNotice(t,g.pin,uid,uid===accepted?'accepted':kind)}t.del(R,g.pin)}
+async function joinGame(pin){
+ pin=String(pin).trim().toUpperCase();if(!/^[A-Z0-9]{8}$/.test(pin))throw Error('Digite um PIN de 8 letras e números.');if(!user)throw Error('Entre para participar.');
+ if(participant(games[pin])){openGame(pin);return}if(outgoingRequests().some(x=>x!==pin))throw Error('Cancele a solicitação pendente antes de pedir outra sala.');
+ await transaction(async t=>{const p=await t.get(P,user.uid),g=await t.get(G,pin);if(!g)throw Error('Sala não encontrada ou encerrada.');if(!p||p.activePin)throw Error('Você já tem uma sala ativa.');if(g.black)throw Error('Sala cheia. Você pode assistir pelo lobby.');if(g.white===user.uid)throw Error('Você criou esta sala.');if(await t.get(R,pin+'/'+user.uid))return;if(await t.get(N,user.uid+'/'+pin+'_request'))throw Error('Feche primeiro o aviso anterior desta sala.');t.set(G,pin,g);t.set(R,pin+'/'+user.uid,{uid:user.uid,at:Date.now()})});
+ closeModal();toast('Solicitação enviada. Aguarde a decisão do anfitrião.');
+}
+async function cancelRequest(pin){
+ await transaction(async t=>{const g=await t.get(G,pin),r=await t.get(R,pin+'/'+user.uid);if(!g||g.black||!r)return;t.set(G,pin,g);t.del(R,pin+'/'+user.uid)});toast('Solicitação cancelada.');
+}
+async function decideRequest(pin,uid,accept){
+ await transaction(async t=>{const g=await t.get(G,pin),r=await t.get(R,pin+'/'+uid);if(!g||g.black||g.white!==user.uid||!r)throw Error('Solicitação não está mais disponível.');if(!accept){t.set(G,pin,g);t.del(R,pin+'/'+uid);requestNotice(t,pin,uid,'rejected');return}
+ const p=await t.get(P,uid);if(!p||p.activePin)throw Error('Este jogador já está em outra partida. Recuse a solicitação.');const host=await t.get(P,user.uid);if(host?.activePin!==pin)throw Error('Seu vínculo com a sala não está disponível.');const white=g.hostColor==='b'?uid:g.white,black=g.hostColor==='b'?g.white:uid;
+ const chat=await t.get(C,pin);if(!chat)throw Error('Chat da sala indisponível.');t.set(G,pin,{...g,white,black,startedAt:0,readyW:false,readyB:false});t.set(P,uid,{...p,activePin:pin});t.set(C,pin,{white,black,messages:[]});await clearRequests(t,g,'full',uid)});
+ if(accept){openGame(pin);toast('Adversário aceito. Confirme que está pronto.')}else toast('Solicitação recusada.');
+}
+function roomRequestButtons(g){
+ if(participant(g))return '';
+ if(g.black)return '';
+ if(requestMap(g.pin)[user?.uid])return '<button class="btn" onclick="perform(()=>cancelRequest(\''+esc(g.pin)+'\'))">Cancelar pedido</button>';
+ const unavailable=current()?.activePin||outgoingRequests().length;
+ return '<button class="btn primary" '+(unavailable?'disabled':'')+' onclick="perform(()=>joinGame(\''+esc(g.pin)+'\'))">Solicitar participação</button>';
+}
+function hostRequestsHTML(){
+ const pin=current()?.activePin,g=games[pin];if(!g||g.black||g.white!==user?.uid)return '';
+ const items=Object.values(requestMap(pin));if(!items.length)return '';
+ return '<section class="panel stack request-panel"><div class="section-head"><h2>Solicitações de participação</h2><span class="chip">'+items.length+'</span></div>'+items.map(r=>'<div class="request-row"><div class="row"><div class="avatar">'+esc(playerAvatar(r.uid))+'</div><div><b>'+esc(playerName(r.uid))+'</b><small style="display:block">'+(players[r.uid]?.activePin?'Já está em outra partida':'Quer disputar sua sala')+'</small></div></div><div class="row wrap"><button class="btn primary" '+(players[r.uid]?.activePin?'disabled':'')+' onclick="perform(()=>decideRequest(\''+esc(pin)+'\',\''+esc(r.uid)+'\',true))">Aceitar</button><button class="btn danger" onclick="perform(()=>decideRequest(\''+esc(pin)+'\',\''+esc(r.uid)+'\',false))">Recusar</button></div></div>').join('')+'</section>';
+}
+function outgoingHTML(){const pins=outgoingRequests();return pins.length?'<div class="notice stack"><b>Solicitação aguardando resposta</b>'+pins.map(pin=>'<div class="row wrap" style="justify-content:space-between"><span>'+esc(playerName(games[pin].white))+' · '+esc(pin)+'</span><button class="btn" onclick="perform(()=>cancelRequest(\''+esc(pin)+'\'))">Cancelar pedido</button></div>').join('')+'</div>':''}
+async function makeMove(pin,from,to,promotion){let ending=null;await transaction(async t=>{const g=await t.get(G,pin);if(!g||!g.black||!g.startedAt)throw Error('Aguarde a confirmação dos dois jogadores.');const c=controlledColor(g);if(!c||c!==g.pos.turn)throw Error('Ainda não é sua vez.');const m=legalMoves(g.pos,from).find(x=>x.to===to&&(!x.promotion||x.promotion===(promotion||'q')));if(!m)throw Error('Movimento inválido.');const next=applyMove(g.pos,m),keys=[...g.keys,posKey(next)],moves=[...g.moves,{from,to,promotion:m.promotion||'',san:describeMove(g.pos,m,next),at:Date.now()}];const result=gameResult(next,keys);if(result){ending={...result,own:ownColor(g)};await complete(t,g,result.winner)}else{t.set(G,pin,{...g,pos:next,keys,moves,drawOffer:''})}});if(ending){closeModal();presentNotice();render()}}
+async function resign(pin){let counted=false;await transaction(async t=>{const g=await t.get(G,pin);if(!g)throw Error('Sala já encerrada.');const c=controlledColor(g);if(!c)throw Error('Apenas jogadores podem encerrar.');counted=!!g.black&&roomCount(g)>=2;await complete(t,g,opposite(c),{cancel:!counted})});closeModal();if(!counted){page='lobby';viewPin=null;toast('Sala encerrada sem alterar o ranking.')}render();presentNotice()}
+async function offerDraw(pin,action){await transaction(async t=>{const g=await t.get(G,pin);if(!g||!g.black||!participant(g))throw Error('Partida indisponível.');if(roomCount(g)<2)throw Error('Complete pelo menos uma rodada para registrar um empate.');if(action==='accept'){if(!localPractice(g)&&(!g.drawOffer||g.drawOffer===user.uid))throw Error('Nenhuma proposta do adversário.');await complete(t,g,'draw');return}if(action==='decline'){if(!g.drawOffer)return;t.set(G,pin,{...g,drawOffer:''});return}if(localPractice(g)){await complete(t,g,'draw');return}if(g.drawOffer===user.uid)throw Error('Você já propôs empate.');if(g.drawOffer)throw Error('Há uma proposta do adversário.');t.set(G,pin,{...g,drawOffer:user.uid})});if(action==='accept'||!games[pin]){closeModal();render();presentNotice()}else toast(action==='decline'?'Proposta recusada.':'Proposta de empate enviada.')}
+async function sendChat(pin,message){message=message.trim();if(!message||message.length>500)return;await transaction(async t=>{const g=await t.get(G,pin),chat=await t.get(C,pin);if(!g||!g.black||!participant(g)||!chat)throw Error('Chat indisponível.');const uid=localPractice(g)&&g.pos.turn==='b'?g.black:user.uid;const messages=[...(chat.messages||[]),{uid,text:message,at:Date.now()}].slice(-200);t.set(C,pin,{...chat,messages})})}
+function toast(msg,error=false){const el=$('toast');el.textContent=msg;el.style.borderColor=error?'var(--danger)':'var(--accent)';el.classList.remove('hide');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.add('hide'),4200)}
+async function perform(fn){if(busy)return;busy=true;try{await fn()}catch(e){toast(String(e.message||e),true)}finally{busy=false;render()}}
+function refresh(){if(!user){render();return}const p=current();if(!p){render();return}if(oldProfile&&oldProfile.activePin&&!p.activePin){const delta=p.played-oldProfile.played;if(!delta){toast('Sala encerrada sem pontuar.');if(viewPin===oldProfile.activePin){viewPin=null;page='lobby';selected=null;orientation=null}}}oldProfile=clone(p);if(page==='game'&&viewPin&&!games[viewPin]&&mode==='demo'&&!p.activePin&&!Object.values(notices).some(n=>n.pin===viewPin&&['win','loss','draw'].includes(n.kind))){page='lobby';viewPin=null;setChatListener(null)}render();presentNotice()}
+function presentNotice(){
+ if(!user||!current()||!$('eventModal'))return;
+ if(noticeShown&&$('eventModal').open)return;
+ const entries=Object.entries(notices).sort((a,b)=>Number(a[1].at)-Number(b[1].at));
+ if(!entries.length&&page==='bot'&&bot?.result){entries.push(['training',{kind:bot.result.winner==='draw'?'draw':bot.result.winner===bot.human?'win':'loss',training:true}])}
+ if(!entries.length)return;const [id,n]=entries[0];noticeShown=id;
+ const types={win:['🏆','Parabéns, você venceu!','Sua vitória foi registrada no ranking.'],loss:['♟','Você perdeu!','Sua derrota foi registrada no ranking.'],draw:['🤝','Partida empatada!','O empate foi registrado no ranking.'],accepted:['✓','Solicitação aceita!','O anfitrião aceitou sua participação. Confirme que está pronto para começar.'],rejected:['×','Solicitação recusada','O anfitrião recusou seu pedido. Você pode procurar outra sala ou criar a sua.'],full:['♟','Sala preenchida','O anfitrião aceitou outro jogador. Procure outra sala ou crie a sua.'],closed:['×','Sala encerrada','A sala não está mais disponível. Procure outra sala ou crie a sua.']};
+ const [icon,title,description]=types[n.kind]||['♟','Aviso da arena','Este aviso não está mais disponível.'];const msg=n.training?'Treinamento contra a máquina · sem alteração no ranking.':description;
+ const celebration=n.kind==='win'?'<div class="confetti" aria-hidden="true">'+Array.from({length:48},(_,i)=>'<i style="--x:'+(i*37%100)+'%;--delay:'+(i%12/10)+'s;--c:'+['#e0bd54','#7de5af','#58c8f4','#fc8ba6','#a78bfa'][i%5]+'"></i>').join('')+'</div>':'';
+ closeModal();$('eventContent').innerHTML='<div class="event-card '+esc(n.kind)+'">'+celebration+'<div class="event-icon" aria-hidden="true">'+icon+'</div><h2 id="eventTitle">'+title+'</h2><p class="muted">'+msg+'</p><button class="btn primary" onclick="ackNotice()">'+(n.kind==='accepted'?'Entrar na sala':'OK · Voltar ao lobby')+'</button></div>';
+ $('eventModal').showModal();
+}
+async function ackNotice(){
+ if(busy||!noticeShown||!user)return;const id=noticeShown,n=notices[id],uid=user.uid;if(id==='training'){noticeShown=null;bot=null;$('eventModal').close();navTo('lobby');return}busy=true;try{
+ await transaction(async t=>{t.del(N,uid+'/'+id)});delete notices[id];noticeShown=null;if($('eventModal').open)$('eventModal').close();
+ if(n?.kind==='accepted'&&current()?.activePin===n.pin&&games[n.pin])openGame(n.pin);else navTo('lobby');
+ }catch(e){toast(e.message||String(e),true)}finally{busy=false;render();presentNotice()}
+}
+function openGame(pin){page='game';viewPin=pin;selected=null;orientation=null;closeModal();render()}
+function navTo(p){if(p==='admin'&&!isAdmin()){toast('Acesso restrito.',true);return}if(p==='game'){const pin=current()?.activePin;if(pin)openGame(pin);else{page='lobby';render();toast('Você ainda não tem partida ativa.')}return}page=p;viewPin=null;selected=null;setChatListener(null);render()}
+function switchTheme(){siteTheme=siteTheme==='dark'?'light':'dark';setTheme(siteTheme)}
+function setTheme(t){siteTheme=t;document.documentElement.dataset.theme=t;try{safeSet('neonchess-theme',t)}catch{}render()}
+function chooseBoard(n){boardTheme=n;try{safeSet('neonchess-board',String(n))}catch{}render()}
+function showModal(title,body){$('modalTitle').textContent=title;$('modalBody').innerHTML=body;if(!$('modal').open)$('modal').showModal()}
+function closeModal(){if($('modal').open)$('modal').close()}
+function boardHTML(pos,{interactive=false,flip=false,last=null,preview=false,sel=null,legal=[]}={}){const theme=THEMES[boardTheme];const order=Array.from({length:64},(_,i)=>flip?63-i:i);return '<div class="board '+(!interactive?'board-disabled':'')+'" data-material="'+theme[3]+'" style="--light:'+theme[1]+';--dark:'+theme[2]+'">'+order.map((i,view)=>{const p=pos.board[i],c=color(p),move=legal.find(x=>x.to===i),classes=['square',(row(i)+col(i))%2?'d':'l',i===sel?'selected':'',last&&(last.from===i||last.to===i)?'last':'',type(p)==='k'&&c===pos.turn&&inCheck(pos)?'check':'',move?(p!=='.'||move.enPassant?'capture':'legal'):''].join(' ');return '<button class="'+classes+'" '+(interactive?'onclick="boardClick('+i+')"':'tabindex="-1" aria-disabled="true"')+' aria-label="'+square(i)+(p==='.'?'':', '+pieceNames[type(p)]+' '+(c==='w'?'branco':'preto'))+'">'+(p!=='.'?'<span class="piece '+(c==='w'?'white':'black')+'">'+glyph[type(p)]+'</span>':'')+(!preview&&view%8===0?'<span class="coord rank">'+(8-row(i))+'</span>':'')+(!preview&&view>=56?'<span class="coord file">'+'abcdefgh'[col(i)]+'</span>':'')+'</button>'}).join('')+'</div>'}
+function boardClick(i){if(page==='bot'){botClick(i);return;}const g=currentRoom();if(!g||!canMove(g))return;const pos=g.pos,legal=selected===null?[]:legalMoves(pos,selected),options=legal.filter(m=>m.to===i);if(options.length){const from=selected;selected=null;if(options.some(m=>m.promotion)){showModal('Promover peão','<p class="muted">Escolha a nova peça.</p><div class="row wrap" style="margin-top:1rem">'+['q','r','b','n'].map(p=>'<button class="btn" onclick="closeModal();perform(()=>makeMove(\''+g.pin+'\','+from+','+i+',\''+p+'\'))"><span style="font-size:1.7rem">'+glyph[p]+'</span>'+pieceNames[p]+'</button>').join('')+'</div>')}else perform(()=>makeMove(g.pin,from,i));return}selected=color(pos.board[i])===pos.turn&&selected!==i?i:null;renderGameBoard()}
+const previewPos=(()=>{let p=startPosition();for(const [f,t] of [[52,36],[12,28],[62,45],[1,18],[61,34],[6,21]]){const m=legalMoves(p,f).find(m=>m.to===t);if(m)p=applyMove(p,m)}return p})();
+function avatarOptions(chosen,action){return '<div class="avatars">'+AVATARS.map(a=>'<button type="button" class="avatar-option '+(a===chosen?'selected':'')+'" aria-pressed="'+(a===chosen)+'" onclick="'+action+'(\''+a+'\',this)" aria-label="Avatar '+a+'">'+a+'</button>').join('')+'</div>'}
+function selectAvatar(a,el){avatarChoice=a;el.closest('.avatars').querySelectorAll('button').forEach(b=>{b.classList.toggle('selected',b===el);b.setAttribute('aria-pressed',b===el)})}
+function authHTML(){return '<div class="auth-wrap"><section class="auth-visual"><span class="eyebrow">Xadrez multiplayer</span><h1>Estratégia.<br>Conexão.<br><em>Xeque-mate.</em></h1><p>Desafie amigos, retome suas partidas e acompanhe sua evolução na arena.</p><div class="auth-visual-board">'+boardHTML(previewPos,{preview:true})+'</div></section><section class="panel auth-card"><div><h2>'+(authTab==='login'?'Bem-vindo à arena':'Crie seu perfil')+'</h2><p class="muted" style="margin-top:.35rem">'+(mode==='firebase'?'Entre com a sua conta Firebase.':'Experimente neste navegador ou conecte o Firebase para jogar online.')+'</p></div><div class="auth-tabs"><button class="'+(authTab==='login'?'active':'')+'" onclick="setAuthTab(\'login\')">Entrar</button><button class="'+(authTab==='signup'?'active':'')+'" onclick="setAuthTab(\'signup\')">Criar conta</button></div><form id="authForm" class="stack" onsubmit="submitAuth(event)">'+(authTab==='signup'?'<div class="field"><label for="authName">Nome no jogo</label><input id="authName" required maxlength="32" placeholder="Seu apelido"></div>':'')+'<div class="field"><label for="authEmail">E-mail</label><input id="authEmail" type="email" required autocomplete="email" placeholder="voce@email.com"></div>'+(mode==='firebase'?'<div class="field"><label for="authPassword">Senha</label><input id="authPassword" type="password" required minlength="6" autocomplete="'+(authTab==='signup'?'new-password':'current-password')+'" placeholder="Mínimo de 6 caracteres"></div>':'')+(authTab==='signup'?'<div class="field"><label>Escolha seu avatar</label>'+avatarOptions(avatarChoice,'selectAvatar')+'</div>':'')+'<div id="authError" class="error" role="alert"></div><button class="btn primary" type="submit">'+(authTab==='signup'?'Criar conta':'Entrar na arena')+'</button></form>'+(mode==='firebase'&&authTab==='login'?'<button class="btn ghost" onclick="resetPassword()">Esqueci minha senha</button>':'')+'</section></div>'}
+function setAuthTab(t){const em=$('authEmail')?.value||'';authTab=t;render();if($('authEmail'))$('authEmail').value=em}
+async function submitAuth(event){event.preventDefault();if(busy)return;const email=$('authEmail').value.trim(),name=$('authName')?.value.trim()||email.split('@')[0],pass=$('authPassword').value,signup=authTab==='signup';busy=true;authErrorText='';const b=event.target.querySelector('[type=submit]');b.disabled=true;b.textContent='Conectando…';try{await deadline(connectFirebase(),'Inicialização do Firebase',45000);pendingProfile=signup?{name,avatar:avatarChoice}:null;b.textContent='Autenticando…';const credential=await deadline(signup?auth.createUserWithEmailAndPassword(email,pass):auth.signInWithEmailAndPassword(email,pass),'Autenticação');b.textContent='Carregando perfil…';await activateUser(credential.user)}catch(e){showAuthError(e);if(auth?.currentUser&&!user)auth.signOut().catch(()=>{})}finally{busy=false;pendingProfile=null;render()}}
+function translateAuth(e){const map={'auth/invalid-credential':'E-mail ou senha incorretos.','auth/wrong-password':'E-mail ou senha incorretos.','auth/user-not-found':'Conta não encontrada.','auth/email-already-in-use':'Este e-mail já está cadastrado.','auth/weak-password':'Use pelo menos 6 caracteres na senha.','auth/operation-not-allowed':'Ative E-mail/senha no Firebase Authentication.','auth/network-request-failed':'Sem conexão com o Firebase.','permission-denied':'Permissão negada. Publique as regras do Realtime Database.'};return map[e.code]||e.message||String(e)}
+async function resetPassword(){const email=$('authEmail')?.value.trim();if(!email){toast('Digite seu e-mail primeiro.',true);return}await perform(async()=>{await connectFirebase();await auth.sendPasswordResetEmail(email);toast('Se a conta existir, verifique sua caixa de entrada.')})}
+async function logout(){closeModal();if(mode==='firebase'&&auth)await auth.signOut();else safeSet(SESSION,null,true);user=null;oldProfile=null;players={};games={};viewPin=null;page='lobby';stopListeners();render();toast('Sessão encerrada. Sua sala permanece salva.')}
+function navHTML(mobile=false){const links=[['lobby','⌂','Lobby'],['game','♟','Minha partida'],['ranking','♜','Ranking'],['settings','⚙','Configurações']];if(isAdmin())links.push(['admin','⚒','Admin']);return links.map(([p,icon,title])=>'<button class="'+(page===p?'active':'')+'" onclick="navTo(\''+p+'\')">'+(mobile?'<span>'+icon+'</span>'+ (p==='game'?'Partida':p==='settings'?'Ajustes':title):'<span class="nav-icon">'+icon+'</span>'+title+(p==='game'&&current()?.activePin?'<span class="badge-count">1</span>':''))+'</button>').join('')}
+function statsHTML(p){return '<div class="stats">'+[['Partidas',p.played,'#'],['Vitórias',p.wins,''],['Derrotas',p.losses,''],['Empates',p.draws,'']].map(([label,val])=>'<div class="stat"><b'+(label==='Vitórias'?' style="color:var(--accent)"':'')+'>'+val+'</b><span>'+label+'</span></div>').join('')+'</div>'}
+function ranks(){return Object.values(players).filter(p=>!p.guest).sort((a,b)=>(b.wins*3+b.draws)-(a.wins*3+a.draws)||b.wins-a.wins||a.losses-b.losses||a.name.localeCompare(b.name,'pt-BR'))}
+function rankingHTML(compact=false){const arr=ranks().slice(0,compact?6:Infinity);if(!arr.length)return '<div class="empty">O ranking aparecerá após o primeiro cadastro.</div>';return '<div class="scroll-x"><table class="ranking-table"><thead><tr><th>#</th><th>Jogador</th>'+(compact?'':'<th>J</th>')+'<th>V</th>'+(compact?'':'<th>D</th>')+'<th>E</th><th>Pts</th></tr></thead><tbody>'+arr.map((p,i)=>'<tr class="'+(p.uid===user?.uid?'me-row':'')+'"><td>'+ (i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1)+'</td><td><div class="rank-name" title="'+esc(p.name)+'"><span class="rank-avatar">'+esc(p.avatar)+'</span>'+esc(p.name)+(p.uid===user?.uid?' (você)':'')+'</div></td>'+(compact?'':'<td>'+p.played+'</td>')+'<td>'+p.wins+'</td>'+(compact?'':'<td>'+p.losses+'</td>')+'<td>'+p.draws+'</td><td><b>'+ (p.wins*3+p.draws)+'</b></td></tr>').join('')+'</tbody></table></div>'}
+function roomsHTML(){const list=Object.values(games).sort((a,b)=>b.createdAt-a.createdAt);return list.length?list.map(g=>{const mine=participant(g);return '<div class="room"><div><div class="row wrap" style="gap:.45rem"><span class="chip '+(g.black?'good':'')+'"><span class="dot"></span>'+(g.black?(g.startedAt?'Em andamento':'Preparação'):'Aguardando jogador')+'</span><small class="mono">'+(mine?esc(g.pin):'')+'</small></div><div class="room-name" style="margin-top:.35rem">'+esc(playerAvatar(g.white))+' '+esc(playerName(g.white))+' <small>vs.</small> '+(g.black?esc(playerAvatar(g.black))+' '+esc(playerName(g.black)):'Aguardando')+'</div><div class="room-sub">'+roomCount(g)+' lance'+(roomCount(g)!==1?'s':'')+' · <span data-time="'+g.createdAt+'">'+timeLabel(g.createdAt)+'</span></div></div><div class="room-actions">'+roomRequestButtons(g)+'<button class="btn '+(mine?'primary':'')+'" onclick="openGame(\''+esc(g.pin)+'\')">'+(mine?'Retomar':g.black?'Assistir':'Ver sala')+'</button></div></div>'}).join(''):'<div class="empty"><span class="empty-icon">♟</span><b>Nenhuma sala ativa</b><span>Crie uma partida ou solicite participação em uma sala.</span></div>'}
+function lobbyHTML(p){const g=p.activePin?games[p.activePin]:null, active=Object.keys(games).length;return '<div class="page-head"><div><h1>Lobby</h1><p>Olá, '+esc(p.name)+'. Escolha seu próximo desafio.</p></div><span class="chip"><span class="dot" style="color:var(--accent)"></span>'+active+' sala'+(active!==1?'s':'')+' ativa'+(active!==1?'s':'')+'</span></div><div class="grid-lobby"><div class="stack"><section class="hero"><div><div class="eyebrow">'+(g?'Continue jogando':'Jogue do seu jeito')+'</div><h2>'+(g?'Sua partida espera.':'Cada lance importa.')+'</h2><p>'+(g?'A sala está salva. Continue exatamente de onde parou.':'Crie uma sala e convide um adversário para disputar cada casa do tabuleiro.')+'</p><button class="btn primary" onclick="'+(g?'openGame(\''+esc(g.pin)+'\')':'openCreate()')+'">'+(g?'♟ Retomar partida':'＋ Criar sala')+'</button></div><div class="hero-board">'+boardHTML(g?.pos||previewPos,{preview:true})+'</div></section>'+statsHTML(p)+'<section class="panel"><div class="section-head"><h2>Salas abertas e partidas</h2><span class="chip">'+active+'</span></div>'+roomsHTML()+'</section></div><div class="stack"><section class="panel"><h2>Solicitar por PIN</h2><button class="btn" style="margin-top:.7rem" onclick="openBot()">♞ Jogar contra a máquina</button><p class="muted" style="margin:.5rem 0 1rem">Insira o PIN de 8 caracteres para solicitar entrada ao anfitrião.</p><form class="stack" onsubmit="event.preventDefault();perform(()=>joinGame(document.getElementById(\'joinPin\').value))"><div class="field"><input class="mono" id="joinPin" aria-label="PIN da sala" placeholder="AB12CD34" maxlength="8" required autocapitalize="characters" autocomplete="off" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,\'\')" style="letter-spacing:.13em;font-size:1.2rem;text-align:center"></div><button class="btn primary" type="submit" '+(p.activePin?'disabled':'')+'>Solicitar entrada</button></form>'+(p.activePin?'<small>Você já ocupa uma sala ativa.</small>':'')+'</section><section class="panel"><div class="section-head"><h2>Ranking</h2><button class="btn ghost" style="padding:.4rem .65rem;min-height:35px;font-size:.8rem" onclick="navTo(\'ranking\')">Ver geral</button></div>'+rankingHTML(true)+'<small style="display:block;margin-top:.6rem">Vitória = 3 pontos · Empate = 1 ponto</small></section>'+(false?'<section class="panel"><div class="section-head"><h2>Praticar localmente</h2><span style="font-size:1.5rem;color:var(--accent)">♞</span></div><p class="muted" style="margin-bottom:.8rem">Jogue os dois lados no mesmo dispositivo para testar as regras.</p><button class="btn" style="width:100%" onclick="perform(()=>createGame(true))" '+(p.activePin?'disabled':'')+'>Iniciar treino local</button></section>':'')+'</div></div>'}
+function swatchesHTML(){return '<div class="swatches">'+THEMES.map((t,i)=>'<button type="button" class="swatch '+(boardTheme===i?'selected':'')+'" onclick="chooseBoard('+i+')" aria-pressed="'+(boardTheme===i)+'" aria-label="Tabuleiro '+t[0]+'"><span class="swatch-demo" data-material="'+t[3]+'" style="--light:'+t[1]+';--dark:'+t[2]+'">'+Array.from({length:8},(_,j)=>'<span class="material-tile '+((j+Math.floor(j/4))%2?'d':'l')+'">'+(j===1?'<b>♞</b>':j===6?'<b class="preview-white">♜</b>':'')+'</span>').join('')+'</span><span class="swatch-caption">'+t[0]+'</span></button>').join('')+'</div>'}
+function playerBar(uid,c,g){const waiting=!uid;return '<div class="playerbar '+(g.black&&g.startedAt&&g.pos.turn===c?'turn':'')+'"><div class="row"><div class="avatar large">'+(waiting?'?':esc(playerAvatar(uid)))+'</div><div><div class="name">'+(waiting?'Aguardando jogador':esc(playerName(uid)))+(uid===user?.uid?' <small>(você)</small>':'')+'</div><div class="label">'+(c==='w'?'♙ Brancas':'♟ Pretas')+'</div></div></div>'+(g.black&&g.startedAt&&g.pos.turn===c?'<span class="turn-indicator"><span class="dot"></span> Vez de jogar</span>':'')+'</div>'}
+function gameHTML(g){if(!g)return '<div class="panel stack"><h2>Carregando sala…</h2><p class="muted">Se a sala tiver sido encerrada, volte ao lobby.</p><button class="btn" onclick="navTo(\'lobby\')">Voltar ao lobby</button></div>';const mine=participant(g), practice=localPractice(g),flip=orientation!==null?orientation:ownColor(g)==='b';const top=flip?'w':'b',bottom=opposite(top), uid=c=>!g.black&&g.hostColor==='b'?(c==='b'?g.white:''):(c==='w'?g.white:g.black);const status=!g.black?'Aguardando jogador':!g.startedAt?'Aguardando confirmação dos jogadores':practice?(g.pos.turn==='w'?'Vez das brancas':'Vez das pretas'):mine?(canMove(g)?'Sua vez de jogar':'Aguardando a jogada do adversário'):(g.pos.turn==='w'?'Vez das brancas':'Vez das pretas');const draw=g.drawOffer;return '<div class="game-layout"><div class="game-main"><div class="game-head"><div><h2>'+(mine?'Minha partida':'Assistindo à partida')+'</h2><small>'+(mine?'Sala <span class="mono">'+esc(g.pin)+'</span>':'Visualização ao vivo · somente leitura')+'</small></div><button class="btn ghost" onclick="navTo(\'lobby\')">⌂ Lobby</button></div>'+playerBar(uid(top),top,g)+'<div class="board-frame" id="gameBoard"></div>'+playerBar(uid(bottom),bottom,g)+'<div class="statusbar '+(g.black&&canMove(g)?'mine':'')+'"><span class="dot"></span>'+status+(inCheck(g.pos)?' · Xeque!':'')+'</div>'+readyHTML(g)+'<div class="game-tools"><button class="btn" onclick="orientation=!(orientation!==null?orientation:ownColor(currentRoom())===\'b\');render()">⇅ Girar tabuleiro</button>'+(mine&&g.black?'<button class="btn" onclick="promptDraw(\''+esc(g.pin)+'\')" '+(roomCount(g)<2?'disabled':'')+'>½ Empate</button>':'')+(mine?'<button class="btn danger" onclick="promptResign(\''+esc(g.pin)+'\')">'+(g.black?'⚑ Desistir':'× Encerrar sala')+'</button>':'')+'</div>'+(mine&&draw&&draw!==user.uid?'<div class="notice" style="margin-top:.8rem"><b>O adversário propôs empate.</b><div class="row wrap" style="margin-top:.65rem"><button class="btn primary" onclick="perform(()=>offerDraw(\''+esc(g.pin)+'\',\'accept\'))">Aceitar</button><button class="btn" onclick="perform(()=>offerDraw(\''+esc(g.pin)+'\',\'decline\'))">Recusar</button></div></div>':mine&&draw===user.uid?'<div class="notice" style="margin-top:.8rem">Proposta de empate enviada.</div>':'')+'</div><div class="game-side stack"><section class="panel"><div class="section-head"><h2>Sala de jogo</h2><span class="chip '+(g.black?'good':'')+'"><span class="dot"></span>'+(g.black?'Ativa':'Aguardando')+'</span></div><div class="info-grid"><div class="info-tile"><b data-time="'+g.createdAt+'">'+timeLabel(g.createdAt)+'</b><small>Tempo da sala</small></div><div class="info-tile"><b>'+roomCount(g)+'</b><small>Movimentações</small></div><div class="info-tile"><b>'+Math.floor(roomCount(g)/2)+'</b><small>Rodadas completas</small></div><div class="info-tile"><b>'+(g.pos.turn==='w'?'Brancas':'Pretas')+'</b><small>Vez atual</small></div></div>'+(mine?'<div class="pin-line"><div><small>PIN da sala</small><div class="pin-code mono">'+esc(g.pin)+'</div></div><button class="btn" onclick="copyPin(\''+esc(g.pin)+'\')">Copiar PIN</button></div>':!g.black?'<div class="notice" style="margin-top:.75rem">Solicite a participação ao anfitrião.<div class="row wrap" style="margin-top:.7rem">'+roomRequestButtons(g)+'</div></div>':'')+'</section><section class="panel"><div class="section-head"><h2>Histórico de lances</h2><small>'+roomCount(g)+'</small></div><div class="moves-box" id="movesBox">'+movesHTML(g.moves)+'</div></section><section class="panel layout-panel"><div class="section-head"><h2>Layout do tabuleiro</h2></div>'+swatchesHTML()+'</section>'+(mine?'<section class="panel chat-panel"><div class="section-head"><h2>Chat da sala</h2><span class="chip">'+(g.black?'Privado':'Aguardando')+'</span></div><div id="chatWindow" class="chat-window"></div>'+(g.black?'<form class="chat-form" onsubmit="submitChat(event)"><input id="chatInput" placeholder="Escreva uma mensagem…" aria-label="Mensagem" maxlength="500" autocomplete="off"><button class="btn primary" type="submit" aria-label="Enviar mensagem">Enviar</button></form>':'<small>Disponível quando o adversário entrar.</small>')+'</section>':'')+'</div></div>'}
+function movesHTML(moves){if(!moves?.length)return '<div class="moves-empty">Os lances aparecerão aqui após a primeira jogada.</div>';let html='';for(let i=0;i<moves.length;i+=2)html+='<div class="move-row"><span>'+ (i/2+1)+'.</span><b>'+esc(moves[i].san)+'</b><b>'+esc(moves[i+1]?.san||'—')+'</b></div>';return html}
+function renderGameBoard(){const el=$('gameBoard'),g=currentRoom();if(!el||!g)return;if(selected!==null&&(!canMove(g)||color(g.pos.board[selected])!==g.pos.turn))selected=null;const flip=orientation!==null?orientation:ownColor(g)==='b';el.innerHTML=boardHTML(g.pos,{interactive:canMove(g),flip,last:g.moves.at(-1),sel:selected,legal:selected===null?[]:legalMoves(g.pos,selected)})}
+function renderChat(){const el=$('chatWindow');if(!el)return;el.innerHTML=chats.length?chats.map(m=>'<div class="chat-msg '+(m.uid===user?.uid?'mine':'')+'"><small>'+esc(playerName(m.uid))+' · '+new Date(m.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</small><div class="bubble">'+esc(m.text)+'</div></div>').join(''):'<div class="empty" style="border:0;padding:1.4rem .5rem"><span>💬</span><span>Nenhuma mensagem ainda.</span></div>';el.scrollTop=el.scrollHeight}
+async function submitChat(event){event.preventDefault();const input=$('chatInput'),text=input.value.trim(),pin=viewPin;if(!text)return;input.value='';try{await sendChat(pin,text)}catch(e){toast(e.message,true);if($('chatInput'))$('chatInput').value=text}}
+function promptResign(pin){const g=games[pin];if(!g)return;const counted=g.black&&roomCount(g)>=2;showModal(g.black?'Desistir da partida?':'Encerrar sala?','<div class="stack"><p>'+(counted?'A desistência será registrada como derrota e vitória do adversário.':'A sala será removida sem alterar vitórias, derrotas ou partidas, pois ainda não houve uma rodada completa.')+'</p><p class="muted">O tabuleiro, os lances e o chat serão apagados.</p><div class="row wrap"><button class="btn danger" onclick="perform(()=>resign(\''+pin+'\'))">Confirmar encerramento</button><button class="btn" onclick="closeModal()">Voltar</button></div></div>')}
+function promptDraw(pin){const g=games[pin];if(!g)return;showModal('Propor empate?','<div class="stack"><p>'+(localPractice(g)?'A partida local será encerrada como empate.':'O adversário precisa aceitar a proposta. O jogo continua até a confirmação.')+'</p><div class="row"><button class="btn primary" onclick="closeModal();perform(()=>offerDraw(\''+pin+'\',\'offer\'))">Confirmar</button><button class="btn" onclick="closeModal()">Cancelar</button></div></div>')}
+async function copyPin(pin){try{await navigator.clipboard.writeText(pin);toast('PIN copiado: '+pin)}catch{showModal('PIN da sala','<div class="stack"><input id="copyPinInput" readonly value="'+esc(pin)+'" class="mono"><small>Selecione e copie o código.</small></div>');$('copyPinInput').select()}}
+function rankingPage(p){return '<div class="page-head"><div><h1>Ranking geral</h1><p>Classificação por pontos: 3 por vitória e 1 por empate.</p></div><span class="chip">'+ranks().length+' jogadores</span></div><div class="stack">'+statsHTML(p)+'<section class="panel"><h2 style="margin-bottom:.8rem">Classificação</h2>'+rankingHTML()+'<small style="display:block;margin-top:.8rem">J = partidas · V = vitórias · D = derrotas · E = empates · Pts = pontos</small></section></div>'}
+function settingsPage(p){return '<div class="page-head"><div><h1>Configurações</h1><p>Personalize a experiência na arena.</p></div></div><div class="settings-grid"><section class="panel stack"><h2>Aparência</h2><div class="theme-choice"><button class="'+(siteTheme==='dark'?'selected':'')+'" onclick="setTheme(\'dark\')">☾ Tema escuro</button><button class="'+(siteTheme==='light'?'selected':'')+'" onclick="setTheme(\'light\')">☀ Tema claro</button></div><h3>Estilo do tabuleiro</h3>'+swatchesHTML()+'<div class="board-frame" style="max-width:280px;margin:auto">'+boardHTML(previewPos,{preview:true})+'</div></section><div class="stack"><section class="panel stack"><h2>Meu perfil</h2><div class="row"><div class="avatar large">'+esc(p.avatar)+'</div><div><b>'+esc(p.name)+'</b><div class="muted" style="overflow-wrap:anywhere">'+esc(user.email)+'</div></div></div><button class="btn" onclick="openProfile()">Editar perfil</button><button class="btn danger" onclick="perform(logout)">Sair da conta</button></section><section class="panel stack"><h2>Conexão</h2><span class="chip '+(mode==='firebase'?'good':'')+'"><span class="dot"></span>'+(mode==='firebase'?'Firebase':'Demonstração local')+'</span><p class="muted">'+(mode==='firebase'?'As partidas são compartilhadas entre usuários do mesmo projeto.':'A demonstração salva dados apenas neste navegador, sem ranking online.')+'</p>'+(mode==='firebase'?'':'')+'</section></div></div>'}
+function openProfile(){const p=current();if(!p)return;avatarChoice=p.avatar;showModal('Editar perfil','<form class="stack" onsubmit="event.preventDefault();perform(saveProfile)"><div class="field"><label for="profileName">Nome no jogo</label><input id="profileName" maxlength="32" required value="'+esc(p.name)+'"></div><div class="field"><label>Avatar</label>'+avatarOptions(avatarChoice,'selectAvatar')+'</div><button class="btn primary" type="submit">Salvar perfil</button><button class="btn danger" type="button" onclick="perform(logout)">Sair da conta</button></form>')}
+async function saveProfile(){const name=$('profileName').value.trim();if(!name)throw Error('Informe um nome.');await transaction(async t=>{const p=await t.get(P,user.uid);if(!p)throw Error('Perfil não encontrado.');t.set(P,user.uid,{...p,name,avatar:avatarChoice})});closeModal();toast('Perfil atualizado.')}
+let adminHours=24,adminFilter='stale',adminSearch='',adminUserSearch='',adminTab='rooms';
+const roomActivity=g=>Number(g.updatedAt||g.createdAt||0);
+const inactiveHours=g=>Math.max(0,(Date.now()-roomActivity(g))/3600000);
+const roomObsolete=g=>inactiveHours(g)>=adminHours;
+const formattedDate=ms=>ms?new Date(ms).toLocaleString('pt-BR'):'Não registrado';
+const adminRoomList=()=>Object.values(games).filter(g=>{
+ const q=adminSearch.trim().toLowerCase(), hay=[g.pin,playerName(g.white),playerName(g.black),g.white,g.black].join(' ').toLowerCase();
+ return (!q||hay.includes(q))&&(adminFilter==='all'||adminFilter==='waiting'&&!g.black||adminFilter==='stale'&&roomObsolete(g));
+}).sort((a,b)=>roomActivity(a)-roomActivity(b));
+const invalidLock=p=>!!p.activePin&&(!games[p.activePin]||(games[p.activePin].white!==p.uid&&games[p.activePin].black!==p.uid));
+const adminPlayerList=()=>Object.values(players).filter(p=>!p.guest&&[p.name,p.uid,p.activePin].join(' ').toLowerCase().includes(adminUserSearch.trim().toLowerCase())).sort((a,b)=>Number(invalidLock(b))-Number(invalidLock(a))||a.name.localeCompare(b.name,'pt-BR'));
+function setAdminView(t){adminTab=t;render()}
+function setAdminFilter(v){adminFilter=v;render()}
+function setAdminHours(v){adminHours=Number(v)||24;render()}
+function updateAdminSearch(v,scope){if(scope==='users')adminUserSearch=v;else adminSearch=v;render()}
+function adminRoomRows(){
+ const list=adminRoomList();
+ if(!list.length)return '<div class="empty"><b>Nenhuma sala encontrada</b><span>Altere os filtros para procurar outras salas.</span></div>';
+ return list.map(g=>'<article class="admin-row"><div class="admin-row-main"><div class="row wrap"><b class="mono">'+esc(g.pin)+'</b><span class="chip '+(roomObsolete(g)?'warn':'good')+'">'+(roomObsolete(g)?'Inativa':g.black?'Em andamento':'Aguardando')+'</span></div><div class="room-name">'+esc(playerAvatar(g.white))+' '+esc(playerName(g.white))+' <small>vs.</small> '+(g.black?esc(playerName(g.black)):'Aguardando jogador')+'</div><div class="muted admin-detail">'+roomCount(g)+' lances · Aberta há '+timeLabel(g.createdAt)+' · Sem alterações há '+timeLabel(roomActivity(g))+'</div><small>Última atividade: '+esc(formattedDate(roomActivity(g)))+'</small></div><div class="row wrap"><button class="btn" onclick="openGame(\''+g.pin+'\')">Inspecionar</button><button class="btn danger" onclick="promptAdminDelete(\''+g.pin+'\')">Excluir sala</button></div></article>').join('');
+}
+function adminUserRows(){
+ const list=adminPlayerList();if(!list.length)return '<div class="empty">Nenhum usuário localizado.</div>';
+ return list.map(p=>{
+  const orphan=invalidLock(p),g=p.activePin?games[p.activePin]:null;
+  return '<article class="admin-row"><div class="admin-row-main"><div class="row"><div class="avatar">'+esc(p.avatar)+'</div><div style="min-width:0"><b>'+esc(p.name)+'</b>'+(p.uid===ADMIN_UID?' <span class="chip good">Admin</span>':'')+'<div class="admin-uid mono">'+esc(p.uid)+'</div></div></div><div class="row wrap" style="margin-top:.45rem"><span class="chip '+(orphan?'warn':g?'good':'')+'">'+(orphan?'Vínculo inválido':g?'Sala '+esc(p.activePin):'Sem sala ativa')+'</span><small>'+p.played+' partidas · '+p.wins+' V · '+p.losses+' D · '+p.draws+' E</small></div></div><div class="row wrap"><button class="btn" onclick="copyDiagnostic(\''+esc(p.uid)+'\')">Copiar diagnóstico</button>'+(orphan?'<button class="btn primary" onclick="promptUnlock(\''+esc(p.uid)+'\')">Liberar perfil</button>':g?'<button class="btn" onclick="openGame(\''+esc(g.pin)+'\')">Ver sala</button>':'')+'</div></article>';
+ }).join('');
+}
+function adminPage(){
+ if(!isAdmin())return '<section class="panel"><h2>Acesso restrito</h2><p class="muted">Esta área é exclusiva do administrador autorizado.</p></section>';
+ const all=Object.values(games),stale=all.filter(roomObsolete),orphan=Object.values(players).filter(invalidLock);
+ return '<div class="page-head"><div><h1>Administração</h1><p>Gestão de salas e suporte aos jogadores.</p></div><span class="chip good"><span class="dot"></span>Administrador</span></div><div class="stats admin-stats"><div class="stat"><b>'+all.length+'</b><span>Salas ativas</span></div><div class="stat"><b>'+all.filter(g=>!g.black).length+'</b><span>Aguardando</span></div><div class="stat"><b>'+stale.length+'</b><span>Inativas ≥ '+adminHours+'h</span></div><div class="stat"><b>'+orphan.length+'</b><span>Perfis bloqueados</span></div></div><section class="panel stack" style="margin-top:1rem"><div class="auth-tabs"><button class="'+(adminTab==='rooms'?'active':'')+'" onclick="setAdminView(\'rooms\')">Salas</button><button class="'+(adminTab==='users'?'active':'')+'" onclick="setAdminView(\'users\')">Suporte a usuários</button></div>'+(adminTab==='rooms'?'<div class="admin-filters"><div class="field"><label for="adminRoomSearch">Buscar sala ou jogador</label><input id="adminRoomSearch" placeholder="PIN, nome ou UID" value="'+esc(adminSearch)+'" oninput="updateAdminSearch(this.value,\'rooms\')"></div><div class="field"><label for="adminFilter">Situação</label><select id="adminFilter" onchange="setAdminFilter(this.value)"><option value="stale" '+(adminFilter==='stale'?'selected':'')+'>Inativas</option><option value="all" '+(adminFilter==='all'?'selected':'')+'>Todas</option><option value="waiting" '+(adminFilter==='waiting'?'selected':'')+'>Aguardando</option></select></div><div class="field"><label for="adminHours">Inatividade</label><select id="adminHours" onchange="setAdminHours(this.value)">'+[[1,'1 hora'],[6,'6 horas'],[24,'24 horas'],[72,'3 dias'],[168,'7 dias'],[720,'30 dias']].map(([v,l])=>'<option value="'+v+'" '+(adminHours===v?'selected':'')+'>'+l+'</option>').join('')+'</select></div></div><div class="notice">O encerramento administrativo libera os jogadores e apaga a sala e o chat, sem alterar vitórias, derrotas ou empates.</div><div class="row between wrap"><b>'+adminRoomList().length+' salas</b><button class="btn danger" onclick="promptBulkDelete()" '+(adminRoomList().filter(roomObsolete).length?'':'disabled')+'>Excluir inativas filtradas</button></div><div id="adminRoomList">'+adminRoomRows()+'</div>':'<div class="field"><label for="adminUserSearch">Nome, UID ou PIN</label><input id="adminUserSearch" placeholder="Buscar jogador" value="'+esc(adminUserSearch)+'" oninput="updateAdminSearch(this.value,\'users\')"></div><div class="notice">Libere apenas perfis que apontam para uma sala inexistente ou da qual o usuário não participa. O histórico permanece intacto.</div><div id="adminUsersList">'+adminUserRows()+'</div>')+'</section><section class="panel stack" style="margin-top:1rem"><h2>Diagnóstico da conexão</h2><div class="row wrap"><span class="chip '+(networkConnected?'good':'warn')+'">'+(networkConnected?'Realtime Database conectado':'Aguardando conexão')+'</span><span class="chip">Projeto '+esc(config.projectId)+'</span></div><p class="muted">Os perfis, ranking e partidas são atualizados em tempo real. As permissões são gerenciadas no Firebase Console.</p></section>';
+}
+function promptAdminDelete(pin){
+ if(!isAdmin())return;const g=games[pin];if(!g)return;
+ showModal('Excluir sala '+pin+'?','<div class="stack"><p>O jogo, os lances e o chat serão apagados. Os usuários serão liberados sem alteração nas estatísticas.</p><div class="notice">'+esc(playerName(g.white))+' vs. '+(g.black?esc(playerName(g.black)):'Aguardando')+' · '+roomCount(g)+' lances</div><div class="row wrap"><button class="btn danger" onclick="perform(()=>adminDeleteRoom(\''+pin+'\','+Number(g.rev)+'))">Excluir definitivamente</button><button class="btn" onclick="closeModal()">Cancelar</button></div></div>');
+}
+async function adminDeleteRoom(pin,expectedRev,quiet=false){
+ if(!isAdmin())throw Error('Acesso administrativo necessário.');
+ await transaction(async t=>{
+  const g=await t.get(G,pin);if(!g)throw Error('A sala já foi encerrada.');
+  if(Number(g.rev)!==Number(expectedRev))throw Error('A sala mudou desde a seleção. Revise sua atividade antes de excluir.');
+  const wp=await t.get(P,g.white),bp=g.black?await t.get(P,g.black):null;
+  for(const p of [wp,bp])if(p&&p.activePin===pin)t.set(P,p.uid,{...p,activePin:'',closedRev:Number(g.rev)});
+  await clearRequests(t,g);t.del(C,pin);t.del(G,pin)
+ });
+ if(!quiet){closeModal();toast('Sala removida sem alterar o ranking.')}
+}
+function promptBulkDelete(){
+ if(!isAdmin())return;
+ const selectedRooms=adminRoomList().filter(roomObsolete).map(g=>({pin:g.pin,rev:g.rev}));
+ if(!selectedRooms.length)return;
+ pendingBulk=selectedRooms;
+ showModal('Excluir '+selectedRooms.length+' salas inativas?','<div class="stack"><p>Serão apagadas apenas as salas filtradas que continuam inativas e não mudaram desde a seleção. Os jogadores serão liberados sem alteração nas estatísticas.</p><div class="row wrap"><button class="btn danger" onclick="perform(adminBulkDelete)">Confirmar exclusão</button><button class="btn" onclick="closeModal()">Cancelar</button></div></div>')
+}
+let pendingBulk=[];
+async function adminBulkDelete(){
+ if(!isAdmin())throw Error('Acesso administrativo necessário.');let done=0,skipped=0;closeModal();
+ for(const g of pendingBulk){try{if(!games[g.pin]||!roomObsolete(games[g.pin])){skipped++;continue}await adminDeleteRoom(g.pin,g.rev,true);done++}catch{skipped++}}
+ pendingBulk=[];toast(done+' sala(s) removida(s)'+(skipped?' · '+skipped+' ignorada(s) por alteração ou erro':'')+'.');
+}
+function promptUnlock(uid){
+ if(!isAdmin())return;const p=players[uid];if(!p||!invalidLock(p))return;
+ showModal('Liberar perfil?','<div class="stack"><p>O vínculo inválido de '+esc(p.name)+' será removido. As estatísticas não serão alteradas.</p><div class="row"><button class="btn primary" onclick="perform(()=>adminUnlock(\''+esc(uid)+'\'))">Liberar</button><button class="btn" onclick="closeModal()">Cancelar</button></div></div>');
+}
+async function adminUnlock(uid){
+ if(!isAdmin())throw Error('Acesso administrativo necessário.');
+ await transaction(async t=>{
+  const p=await t.get(P,uid);if(!p||!p.activePin)throw Error('Perfil já liberado.');
+  const g=await t.get(G,p.activePin);
+  if(g&&(g.white===uid||g.black===uid))throw Error('O jogador possui uma sala válida. Inspecione a sala.');
+  t.set(P,uid,{...p,activePin:''})
+ });closeModal();toast('Perfil liberado.');
+}
+async function copyDiagnostic(uid){
+ if(!isAdmin())return;const p=players[uid];if(!p)return;const g=games[p.activePin];
+ const message=['RushChess Arena — Diagnóstico', 'Nome: '+p.name,'UID: '+p.uid,'Sala: '+(p.activePin||'Nenhuma'),'Vínculo: '+(invalidLock(p)?'Inválido':g?'Válido':'Livre'),'Lances: '+(g?roomCount(g):'—'),'Partidas: '+p.played,'V/E/D: '+p.wins+'/'+p.draws+'/'+p.losses,'Conexão: '+(networkConnected?'Online':'Offline')].join('\n');
+ try{await navigator.clipboard.writeText(message);toast('Diagnóstico copiado.')}catch{showModal('Diagnóstico do jogador','<textarea readonly style="min-height:220px">'+esc(message)+'</textarea>')}
+}
+
+function render(){const oldInput={pin:$('joinPin')?.value||'',chat:$('chatInput')?.value||'',email:$('authEmail')?.value||'',name:$('authName')?.value||'',pass:$('authPassword')?.value||''},focus=document.activeElement?.id,caret=document.activeElement?.selectionStart;const p=current();$('headerMode').textContent=mode==='firebase'?(networkConnected?'Firebase conectado':'Firebase'):'Demonstração local';$('headerMode').className='chip header-mode '+(mode==='firebase'?'good':'');$('themeToggle').textContent=siteTheme==='dark'?'☀':'☾';$('profileButton').classList.toggle('hide',!p);if(p)$('profileButton').innerHTML='<div class="avatar">'+esc(p.avatar)+'</div><b>'+esc(p.name)+'</b>';
+ if(!user){$('app').innerHTML=authHTML();if($('authEmail'))$('authEmail').value=oldInput.email;if($('authName'))$('authName').value=oldInput.name;if($('authPassword'))$('authPassword').value=oldInput.pass;if($('authError'))$('authError').textContent=authErrorText;const submit=$('authForm')?.querySelector('[type=submit]');if(submit&&busy){submit.disabled=true;submit.textContent='Aguarde…'}return}
+ if(!p){$('app').innerHTML='<div class="main"><section class="panel stack"><h2>Carregando perfil…</h2><p class="muted">Conectando ao banco de dados.</p><button class="btn" onclick="perform(logout)">Sair</button></section></div>';return}
+ const content=page==='bot'?botHTML():page==='game'?gameHTML(currentRoom()):page==='ranking'?rankingPage(p):page==='settings'?settingsPage(p):page==='admin'?adminPage():lobbyHTML(p);
+ $('app').innerHTML='<div class="shell"><aside><div class="nav">'+navHTML()+'</div><div class="side-bottom"><div class="notice"><b>'+(mode==='firebase'?'● Firebase':'Demonstração local')+'</b><br>'+(mode==='firebase'?(networkConnected?'Dados sincronizados':'Aguardando conexão'):'Dados neste navegador')+'</div><button class="btn ghost" onclick="perform(logout)">Sair da conta</button></div></aside><main class="main">'+hostRequestsHTML()+(page==='lobby'?outgoingHTML():'')+content+'</main></div><nav class="mobile-nav" aria-label="Navegação">'+navHTML(true)+'</nav>';
+ if($('joinPin'))$('joinPin').value=oldInput.pin;
+ if(page==='game'){let g=currentRoom();setChatListener(g&&participant(g)?g.pin:null);renderGameBoard();renderChat();const moves=$('movesBox');if(moves)moves.scrollTop=moves.scrollHeight;if($('chatInput'))$('chatInput').value=oldInput.chat}else setChatListener(null);
+ if(page==='bot')scheduleBot();
+ presentNotice();
+ if(focus&&$(focus))try{$(focus).focus({preventScroll:true});if(typeof caret==='number'&&$(focus).setSelectionRange)$(focus).setSelectionRange(caret,caret)}catch{}
+}
+
+function openCreate(){showModal('Criar sala','<div class="stack"><label>Escolha suas peças</label><select id="hostColor"><option value="w">Brancas</option><option value="b">Pretas</option><option value="random">Aleatório</option></select><button class="btn primary" onclick="perform(()=>createGame(false,resolveColor($(\'hostColor\').value)))">Criar sala</button></div>')}
+function resolveColor(c){return c==='random'?(Math.random()<.5?'w':'b'):c}
+async function markReady(){const pin=viewPin;for(let attempt=0;attempt<3;attempt++){try{await transaction(async t=>{const g=await t.get(G,pin);if(!g||!g.black||g.startedAt||!participant(g))return;const field=ownColor(g)==='w'?'readyW':'readyB';if(g[field])return;const n={...g,[field]:true};if(n.readyW&&n.readyB)n.startedAt=Date.now();t.set(G,pin,n)});return}catch(e){if(attempt===2||mode!=='firebase'||!String(e.message).includes('Operação recusada pelo banco'))throw e;await new Promise(r=>setTimeout(r,120*(attempt+1)))}}}
+function readyHTML(g){if(!g.black||g.startedAt||!participant(g))return '';const w=ownColor(g)==='w',me=w?g.readyW:g.readyB,other=w?g.readyB:g.readyW;return '<div class="notice stack" style="margin-top:.7rem"><b>Preparação da partida</b><label><input type="checkbox" '+(me?'checked disabled':'onchange="perform(markReady)"')+'> Estou pronto</label><small>Adversário: '+(other?'✓ Pronto':'Aguardando confirmação')+'</small></div>'}
+let bot=null,botSelected=null,botTimer=null;
+function openBot(){showModal('Treinamento contra a máquina','<div class="stack"><label>Suas peças</label><select id="botColor"><option value="w">Brancas</option><option value="b">Pretas</option><option value="random">Aleatório</option></select><label>Dificuldade</label><select id="botLevel"><option value="1">Fácil</option><option value="2">Intermediário</option><option value="3">Difícil</option></select><button class="btn primary" onclick="startBot()">Iniciar treino</button></div>')}
+function startBot(){clearTimeout(botTimer);botTimer=null;const pos=startPosition();bot={pos,keys:[posKey(pos)],moves:[],human:resolveColor($('botColor').value),level:Number($('botLevel').value),result:null};botSelected=null;page='bot';closeModal();render()}
+function botHTML(){if(!bot)return '<button class="btn" onclick="openBot()">Iniciar treino</button>';const b=bot,legal=botSelected===null?[]:legalMoves(b.pos,botSelected);return '<div class="game-layout"><div class="game-main stack"><h2>Treinamento · '+['','Fácil','Intermediário','Difícil'][b.level]+'</h2><small>Sem pontuação competitiva</small><div class="board-frame">'+boardHTML(b.pos,{interactive:!b.result&&b.pos.turn===b.human,flip:b.human==='b',last:b.moves.at(-1),sel:botSelected,legal})+'</div><div class="statusbar">'+(b.result?b.result.reason+' · '+(b.result.winner==='draw'?'Empate':b.result.winner===b.human?'Você venceu':'Máquina venceu'):b.pos.turn===b.human?'Sua vez de jogar':'Máquina pensando…')+'</div><div class="row wrap"><button class="btn" onclick="openBot()">Novo treino</button><button class="btn" onclick="navTo(\'lobby\')">Voltar ao lobby</button></div></div><div class="stack"><section class="panel"><h2>Histórico de lances</h2>'+movesHTML(b.moves)+'</section><section class="panel"><h2>Tabuleiro</h2>'+swatchesHTML()+'</section></div></div>'}
+function botApply(m){const b=bot,next=applyMove(b.pos,m);b.moves.push({...m,san:describeMove(b.pos,m,next)});b.pos=next;b.keys.push(posKey(next));b.result=gameResult(next,b.keys);botSelected=null;render()}
+function botClick(i){if(!bot||bot.result||bot.pos.turn!==bot.human)return;const options=botSelected===null?[]:legalMoves(bot.pos,botSelected).filter(m=>m.to===i);if(options.length){if(options.some(m=>m.promotion)){showModal('Promover peão','<div class="row wrap">'+['q','r','b','n'].map(p=>'<button class="btn" onclick="botPromote(\''+p+'\','+i+')">'+glyph[p]+'</button>').join('')+'</div>');return}botApply(options[0]);return}botSelected=color(bot.pos.board[i])===bot.human?i:null;render()}
+function botPromote(p,i){const m=legalMoves(bot.pos,botSelected).find(m=>m.to===i&&m.promotion===p);closeModal();if(m)botApply(m)}
+function evaluateBot(p,c){const v={p:100,n:320,b:330,r:500,q:900,k:0};let n=0;for(let i=0;i<64;i++){const x=p.board[i];if(x==='.')continue;n+=(color(x)===c?1:-1)*(v[type(x)]+(type(x)==='k'?0:Math.round(12-3*(Math.abs(row(i)-3.5)+Math.abs(col(i)-3.5)))))}return n}
+function botSearch(p,c,d,a,b){const moves=legalMoves(p);if(!moves.length)return inCheck(p)?(p.turn===c?-100000-d:100000+d):0;if(!d)return evaluateBot(p,c);const max=p.turn===c;let best=max?-Infinity:Infinity;for(const m of moves){const v=botSearch(applyMove(p,m),c,d-1,a,b);best=max?Math.max(best,v):Math.min(best,v);if(max)a=Math.max(a,best);else b=Math.min(b,best);if(b<=a)break}return best}
+function scheduleBot(){if(botTimer||!bot||bot.result||bot.pos.turn===bot.human)return;const b=bot;botTimer=setTimeout(()=>{botTimer=null;if(page!=='bot'||bot!==b||b.result||b.pos.turn===b.human)return;const moves=legalMoves(b.pos);if(!moves.length)return;let m=moves[Math.floor(Math.random()*moves.length)];if(b.level>1){let best=-Infinity;for(const x of moves){const score=botSearch(applyMove(b.pos,x),b.pos.turn,b.level-1,-Infinity,Infinity);if(score>best){best=score;m=x}}}botApply(m)},250)}
+
+const DATABASE_RULES = String.raw`
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "ruchchess_arena": {
+      "nc_players": {
+        ".read": "auth != null",
+        "$uid": {
+          ".write": "(auth != null && newData.exists() && ((!data.exists() && auth.uid === $uid && newData.child('activePin').val() === '' && newData.child('played').val() === 0 && newData.child('closedRev').val() === 0) || (data.exists() && auth.uid === $uid && data.child('activePin').val() === newData.child('activePin').val() && data.child('played').val() === newData.child('played').val() && data.child('wins').val() === newData.child('wins').val() && data.child('losses').val() === newData.child('losses').val() && data.child('draws').val() === newData.child('draws').val() && data.child('closedRev').val() === newData.child('closedRev').val() && data.child('uid').val() === newData.child('uid').val()) || (data.exists() && auth.uid === $uid && data.child('activePin').val() === '' && newData.child('activePin').val() !== '' && data.child('played').val() === newData.child('played').val() && data.child('wins').val() === newData.child('wins').val() && data.child('losses').val() === newData.child('losses').val() && data.child('draws').val() === newData.child('draws').val() && data.child('closedRev').val() === newData.child('closedRev').val() && data.child('uid').val() === newData.child('uid').val() && data.child('name').val() === newData.child('name').val() && data.child('avatar').val() === newData.child('avatar').val() && newData.parent().parent().child('nc_games').child(newData.child('activePin').val()).exists() && (newData.parent().parent().child('nc_games').child(newData.child('activePin').val()).child('white').val() === $uid || newData.parent().parent().child('nc_games').child(newData.child('activePin').val()).child('black').val() === $uid)) || (data.exists() && (root.child('ruchchess_arena').child('nc_games').child(newData.child('activePin').val()).child('white').val() === auth.uid && root.child('ruchchess_arena').child('nc_games').child(newData.child('activePin').val()).child('black').val() === '' && root.child('ruchchess_arena').child('nc_requests').child(newData.child('activePin').val()).child($uid).exists() && !newData.parent().parent().child('nc_requests').child(newData.child('activePin').val()).child($uid).exists()) && data.child('activePin').val() === '' && newData.child('activePin').val() !== '' && data.child('played').val() === newData.child('played').val() && data.child('wins').val() === newData.child('wins').val() && data.child('losses').val() === newData.child('losses').val() && data.child('draws').val() === newData.child('draws').val() && data.child('closedRev').val() === newData.child('closedRev').val() && data.child('uid').val() === newData.child('uid').val() && data.child('name').val() === newData.child('name').val() && data.child('avatar').val() === newData.child('avatar').val() && newData.parent().parent().child('nc_games').child(newData.child('activePin').val()).exists() && (newData.parent().parent().child('nc_games').child(newData.child('activePin').val()).child('white').val() === $uid || newData.parent().parent().child('nc_games').child(newData.child('activePin').val()).child('black').val() === $uid)) || (data.exists() && data.child('activePin').val() !== '' && newData.child('activePin').val() === '' && data.child('uid').val() === newData.child('uid').val() && data.child('name').val() === newData.child('name').val() && data.child('avatar').val() === newData.child('avatar').val() && root.child('ruchchess_arena').child('nc_games').child(data.child('activePin').val()).exists() && (root.child('ruchchess_arena').child('nc_games').child(data.child('activePin').val()).child('white').val() === $uid || root.child('ruchchess_arena').child('nc_games').child(data.child('activePin').val()).child('black').val() === $uid) && !newData.parent().parent().child('nc_games').child(data.child('activePin').val()).exists() && newData.child('closedRev').val() === root.child('ruchchess_arena').child('nc_games').child(data.child('activePin').val()).child('rev').val() && ((auth.uid === 'fawOHjdMurYA3j6J9uD5gcOeNbH2' && data.child('played').val() === newData.child('played').val() && data.child('wins').val() === newData.child('wins').val() && data.child('losses').val() === newData.child('losses').val() && data.child('draws').val() === newData.child('draws').val()) || ((root.child('ruchchess_arena').child('nc_games').child(data.child('activePin').val()).child('white').val() === auth.uid || root.child('ruchchess_arena').child('nc_games').child(data.child('activePin').val()).child('black').val() === auth.uid) && ((root.child('ruchchess_arena').child('nc_games').child(data.child('activePin').val()).child('moveCount').val() < 2 && data.child('played').val() === newData.child('played').val() && data.child('wins').val() === newData.child('wins').val() && data.child('losses').val() === newData.child('losses').val() && data.child('draws').val() === newData.child('draws').val()) || (root.child('ruchchess_arena').child('nc_games').child(data.child('activePin').val()).child('moveCount').val() >= 2 && newData.child('played').val() === data.child('played').val() + 1 && (newData.child('wins').val() >= data.child('wins').val() && newData.child('wins').val() <= data.child('wins').val() + 1) && (newData.child('losses').val() >= data.child('losses').val() && newData.child('losses').val() <= data.child('losses').val() + 1) && (newData.child('draws').val() >= data.child('draws').val() && newData.child('draws').val() <= data.child('draws').val() + 1)))))) || (auth.uid === 'fawOHjdMurYA3j6J9uD5gcOeNbH2' && data.exists() && data.child('activePin').val() !== '' && newData.child('activePin').val() === '' && data.child('played').val() === newData.child('played').val() && data.child('wins').val() === newData.child('wins').val() && data.child('losses').val() === newData.child('losses').val() && data.child('draws').val() === newData.child('draws').val() && data.child('uid').val() === newData.child('uid').val() && data.child('name').val() === newData.child('name').val() && data.child('avatar').val() === newData.child('avatar').val() && data.child('closedRev').val() === newData.child('closedRev').val() && (!root.child('ruchchess_arena').child('nc_games').child(data.child('activePin').val()).exists() || !(root.child('ruchchess_arena').child('nc_games').child(data.child('activePin').val()).child('white').val() === $uid || root.child('ruchchess_arena').child('nc_games').child(data.child('activePin').val()).child('black').val() === $uid)))))",
+          ".validate": "(newData.hasChildren(['uid', 'name', 'avatar', 'activePin', 'played', 'wins', 'losses', 'draws', 'rev', 'closedRev']) && newData.child('uid').val() === $uid && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 32 && newData.child('avatar').isString() && newData.child('avatar').val().length <= 16 && newData.child('activePin').isString() && (newData.child('activePin').val() === '' || newData.child('activePin').val().matches(/^[A-Z0-9]{8}$/)) && (newData.child('played').isNumber() && newData.child('played').val() >= 0) && (newData.child('wins').isNumber() && newData.child('wins').val() >= 0) && (newData.child('losses').isNumber() && newData.child('losses').val() >= 0) && (newData.child('draws').isNumber() && newData.child('draws').val() >= 0) && (newData.child('rev').isNumber() && newData.child('rev').val() >= 0) && (newData.child('closedRev').isNumber() && newData.child('closedRev').val() >= 0) && newData.child('played').val() === newData.child('wins').val() + newData.child('losses').val() + newData.child('draws').val() && ((!data.exists() && newData.child('rev').val() === 1) || (data.exists() && newData.child('rev').val() === data.child('rev').val() + 1)))",
+          "uid": {
+            ".validate": true
+          },
+          "name": {
+            ".validate": true
+          },
+          "avatar": {
+            ".validate": true
+          },
+          "activePin": {
+            ".validate": true
+          },
+          "played": {
+            ".validate": true
+          },
+          "wins": {
+            ".validate": true
+          },
+          "losses": {
+            ".validate": true
+          },
+          "draws": {
+            ".validate": true
+          },
+          "rev": {
+            ".validate": true
+          },
+          "closedRev": {
+            ".validate": true
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "nc_games": {
+        ".read": "auth != null",
+        "$pin": {
+          ".write": "(auth != null && ((data.exists() && newData.exists() && data.child('black').val() !== '' && data.child('startedAt').val() === 0 && data.child('pin').val() === newData.child('pin').val() && data.child('white').val() === newData.child('white').val() && data.child('black').val() === newData.child('black').val() && data.child('createdAt').val() === newData.child('createdAt').val() && data.child('practice').val() === newData.child('practice').val() && data.child('moveCount').val() === newData.child('moveCount').val() && data.child('drawOffer').val() === newData.child('drawOffer').val() && data.child('hostColor').val() === newData.child('hostColor').val() && data.child('pos/board').val() === newData.child('pos/board').val() && data.child('pos/turn').val() === newData.child('pos/turn').val() && data.child('pos/castle').val() === newData.child('pos/castle').val() && data.child('pos/ep').val() === newData.child('pos/ep').val() && data.child('pos/half').val() === newData.child('pos/half').val() && data.child('pos/full').val() === newData.child('pos/full').val() && ((data.child('white').val() === auth.uid && newData.child('readyW').val() === true && data.child('readyB').val() === newData.child('readyB').val()) || (data.child('black').val() === auth.uid && newData.child('readyB').val() === true && data.child('readyW').val() === newData.child('readyW').val())) && ((newData.child('readyW').val() === true && newData.child('readyB').val() === true && newData.child('startedAt').val() === now) || ((newData.child('readyW').val() !== true || newData.child('readyB').val() !== true) && newData.child('startedAt').val() === 0))) || (!data.exists() && newData.exists() && newData.child('white').val() === auth.uid && newData.child('black').val() === '' && newData.child('moveCount').val() === 0 && newData.child('startedAt').val() === 0 && newData.child('drawOffer').val() === '' && newData.child('pos').child('board').val() === 'rnbqkbnrpppppppp................................PPPPPPPPRNBQKBNR' && newData.child('pos').child('turn').val() === 'w' && newData.parent().parent().child('nc_players').child(auth.uid).child('activePin').val() === $pin && newData.parent().parent().child('nc_chats').child($pin).exists() && newData.parent().parent().child('nc_chats').child($pin).child('white').val() === auth.uid && newData.parent().parent().child('nc_chats').child($pin).child('black').val() === '') || (data.exists() && newData.exists() && data.child('black').val() === '' && data.child('white').val() === auth.uid && ((data.child('hostColor').val() === 'b' && newData.child('black').val() === data.child('white').val() && newData.child('white').val() !== data.child('white').val() && root.child('ruchchess_arena').child('nc_requests').child($pin).child(newData.child('white').val()).exists() && root.child('ruchchess_arena').child('nc_players').child(newData.child('white').val()).child('activePin').val() === '' && newData.parent().parent().child('nc_players').child(newData.child('white').val()).child('activePin').val() === $pin) || (data.child('hostColor').val() !== 'b' && newData.child('white').val() === data.child('white').val() && newData.child('black').val() !== data.child('white').val() && root.child('ruchchess_arena').child('nc_requests').child($pin).child(newData.child('black').val()).exists() && root.child('ruchchess_arena').child('nc_players').child(newData.child('black').val()).child('activePin').val() === '' && newData.parent().parent().child('nc_players').child(newData.child('black').val()).child('activePin').val() === $pin)) && data.child('pin').val() === newData.child('pin').val() && data.child('createdAt').val() === newData.child('createdAt').val() && data.child('practice').val() === newData.child('practice').val() && data.child('moveCount').val() === newData.child('moveCount').val() && data.child('drawOffer').val() === newData.child('drawOffer').val() && data.child('pos/board').val() === newData.child('pos/board').val() && data.child('pos/turn').val() === newData.child('pos/turn').val() && data.child('pos/castle').val() === newData.child('pos/castle').val() && data.child('pos/ep').val() === newData.child('pos/ep').val() && data.child('pos/half').val() === newData.child('pos/half').val() && data.child('pos/full').val() === newData.child('pos/full').val() && data.child('hostColor').val() === newData.child('hostColor').val() && newData.child('startedAt').val() === 0 && newData.child('readyW').val() === false && newData.child('readyB').val() === false && !newData.parent().parent().child('nc_requests').child($pin).exists() && newData.parent().parent().child('nc_chats').child($pin).child('white').val() === newData.child('white').val() && newData.parent().parent().child('nc_chats').child($pin).child('black').val() === newData.child('black').val()) || (data.exists() && newData.exists() && data.child('black').val() === '' && data.child('pin').val() === newData.child('pin').val() && data.child('white').val() === newData.child('white').val() && data.child('black').val() === newData.child('black').val() && data.child('createdAt').val() === newData.child('createdAt').val() && data.child('practice').val() === newData.child('practice').val() && data.child('moveCount').val() === newData.child('moveCount').val() && data.child('drawOffer').val() === newData.child('drawOffer').val() && data.child('pos/board').val() === newData.child('pos/board').val() && data.child('pos/turn').val() === newData.child('pos/turn').val() && data.child('pos/castle').val() === newData.child('pos/castle').val() && data.child('pos/ep').val() === newData.child('pos/ep').val() && data.child('pos/half').val() === newData.child('pos/half').val() && data.child('pos/full').val() === newData.child('pos/full').val() && data.child('hostColor').val() === newData.child('hostColor').val() && data.child('startedAt').val() === newData.child('startedAt').val() && data.child('readyW').val() === newData.child('readyW').val() && data.child('readyB').val() === newData.child('readyB').val() && (data.child('white').val() === auth.uid || (data.child('white').val() !== auth.uid && ((!root.child('ruchchess_arena').child('nc_requests').child($pin).child(auth.uid).exists() && newData.parent().parent().child('nc_requests').child($pin).child(auth.uid).exists()) || (root.child('ruchchess_arena').child('nc_requests').child($pin).child(auth.uid).exists() && !newData.parent().parent().child('nc_requests').child($pin).child(auth.uid).exists()))))) || (data.exists() && newData.exists() && data.child('black').val() !== '' && (data.child('white').val() === auth.uid || data.child('black').val() === auth.uid) && data.child('pin').val() === newData.child('pin').val() && data.child('white').val() === newData.child('white').val() && data.child('createdAt').val() === newData.child('createdAt').val() && data.child('practice').val() === newData.child('practice').val() && data.child('black').val() === newData.child('black').val() && data.child('startedAt').val() === newData.child('startedAt').val() && data.child('startedAt').val() > 0 && ((data.child('pos').child('turn').val() === 'w' && data.child('white').val() === auth.uid) || (data.child('pos').child('turn').val() === 'b' && data.child('black').val() === auth.uid)) && newData.child('pos').child('turn').val() !== data.child('pos').child('turn').val() && newData.child('moveCount').val() === data.child('moveCount').val() + 1 && newData.child('drawOffer').val() === '') || (data.exists() && newData.exists() && data.child('black').val() !== '' && (data.child('white').val() === auth.uid || data.child('black').val() === auth.uid) && data.child('pin').val() === newData.child('pin').val() && data.child('white').val() === newData.child('white').val() && data.child('createdAt').val() === newData.child('createdAt').val() && data.child('practice').val() === newData.child('practice').val() && data.child('black').val() === newData.child('black').val() && data.child('startedAt').val() === newData.child('startedAt').val() && data.child('startedAt').val() > 0 && data.child('moveCount').val() === newData.child('moveCount').val() && data.child('pos').child('board').val() === newData.child('pos').child('board').val() && data.child('pos').child('turn').val() === newData.child('pos').child('turn').val() && data.child('pos').child('castle').val() === newData.child('pos').child('castle').val() && data.child('pos').child('ep').val() === newData.child('pos').child('ep').val() && data.child('pos').child('half').val() === newData.child('pos').child('half').val() && data.child('pos').child('full').val() === newData.child('pos').child('full').val() && data.child('moveCount').val() >= 2 && ((data.child('drawOffer').val() === '' && newData.child('drawOffer').val() === auth.uid) || newData.child('drawOffer').val() === '')) || ((data.exists() && !newData.exists() && !newData.parent().parent().child('nc_chats').child($pin).exists() && (((data.child('white').val() === auth.uid || data.child('black').val() === auth.uid) && root.child('ruchchess_arena').child('nc_players').child(data.child('white').val()).child('activePin').val() === $pin && newData.parent().parent().child('nc_players').child(data.child('white').val()).child('activePin').val() === '' && newData.parent().parent().child('nc_players').child(data.child('white').val()).child('closedRev').val() === data.child('rev').val() && (data.child('black').val() === '' || (root.child('ruchchess_arena').child('nc_players').child(data.child('black').val()).child('activePin').val() === $pin && newData.parent().parent().child('nc_players').child(data.child('black').val()).child('activePin').val() === '' && newData.parent().parent().child('nc_players').child(data.child('black').val()).child('closedRev').val() === data.child('rev').val() && (newData.parent().parent().child('nc_players').child(data.child('white').val()).child('wins').val() - root.child('ruchchess_arena').child('nc_players').child(data.child('white').val()).child('wins').val() === newData.parent().parent().child('nc_players').child(data.child('black').val()).child('losses').val() - root.child('ruchchess_arena').child('nc_players').child(data.child('black').val()).child('losses').val() && newData.parent().parent().child('nc_players').child(data.child('white').val()).child('losses').val() - root.child('ruchchess_arena').child('nc_players').child(data.child('white').val()).child('losses').val() === newData.parent().parent().child('nc_players').child(data.child('black').val()).child('wins').val() - root.child('ruchchess_arena').child('nc_players').child(data.child('black').val()).child('wins').val() && newData.parent().parent().child('nc_players').child(data.child('white').val()).child('draws').val() - root.child('ruchchess_arena').child('nc_players').child(data.child('white').val()).child('draws').val() === newData.parent().parent().child('nc_players').child(data.child('black').val()).child('draws').val() - root.child('ruchchess_arena').child('nc_players').child(data.child('black').val()).child('draws').val())))) || (auth.uid === 'fawOHjdMurYA3j6J9uD5gcOeNbH2' && (newData.parent().parent().child('nc_players').child(data.child('white').val()).child('activePin').val() !== $pin && (root.child('ruchchess_arena').child('nc_players').child(data.child('white').val()).child('activePin').val() !== $pin || newData.parent().parent().child('nc_players').child(data.child('white').val()).child('closedRev').val() === data.child('rev').val())) && (data.child('black').val() === '' || (newData.parent().parent().child('nc_players').child(data.child('black').val()).child('activePin').val() !== $pin && (root.child('ruchchess_arena').child('nc_players').child(data.child('black').val()).child('activePin').val() !== $pin || newData.parent().parent().child('nc_players').child(data.child('black').val()).child('closedRev').val() === data.child('rev').val())))))) && !newData.parent().parent().child('nc_requests').child($pin).exists())))",
+          ".validate": "(newData.hasChildren(['pin', 'white', 'black', 'createdAt', 'startedAt', 'updatedAt', 'pos', 'moveCount', 'keys', 'drawOffer', 'practice', 'rev']) && newData.child('pin').val() === $pin && $pin.matches(/^[A-Z0-9]{8}$/) && newData.child('white').isString() && newData.child('white').val().length > 0 && newData.child('black').isString() && newData.child('white').val() !== newData.child('black').val() && newData.child('practice').val() === false && newData.child('moveCount').isNumber() && newData.child('moveCount').val() >= 0 && newData.child('createdAt').isNumber() && newData.child('startedAt').isNumber() && newData.child('updatedAt').isNumber() && newData.child('updatedAt').val() === now && newData.child('drawOffer').isString() && newData.child('pos').child('board').isString() && newData.child('pos').child('board').val().matches(/^[rnbqkpRNBQKP.]{64}$/) && (newData.child('pos').child('turn').val() === 'w' || newData.child('pos').child('turn').val() === 'b') && ((!data.exists() && newData.child('rev').val() === 1) || (data.exists() && newData.child('rev').val() === data.child('rev').val() + 1))) && (!newData.child('hostColor').exists() || (newData.child('readyW').isBoolean() && newData.child('readyB').isBoolean() && (newData.child('startedAt').val() === 0 || (newData.child('readyW').val() === true && newData.child('readyB').val() === true)))) && (!data.exists() || data.child('hostColor').val() === newData.child('hostColor').val()) && (data.exists() || !newData.child('hostColor').exists() || (newData.child('readyW').val() === false && newData.child('readyB').val() === false))",
+          "pin": {
+            ".validate": true
+          },
+          "white": {
+            ".validate": true
+          },
+          "black": {
+            ".validate": true
+          },
+          "createdAt": {
+            ".validate": true
+          },
+          "startedAt": {
+            ".validate": true
+          },
+          "updatedAt": {
+            ".validate": true
+          },
+          "pos": {
+            ".validate": true
+          },
+          "moveCount": {
+            ".validate": true
+          },
+          "keys": {
+            ".validate": true
+          },
+          "drawOffer": {
+            ".validate": true
+          },
+          "practice": {
+            ".validate": true
+          },
+          "rev": {
+            ".validate": true
+          },
+          "moves": {
+            ".validate": true
+          },
+          "$other": {
+            ".validate": false
+          },
+          "hostColor": {
+            ".validate": "newData.val() === 'w' || newData.val() === 'b'"
+          },
+          "readyW": {
+            ".validate": "newData.isBoolean()"
+          },
+          "readyB": {
+            ".validate": "newData.isBoolean()"
+          }
+        }
+      },
+      "nc_chats": {
+        "$pin": {
+          ".read": "(auth != null && root.child('ruchchess_arena').child('nc_games').child($pin).exists() && (root.child('ruchchess_arena').child('nc_games').child($pin).child('white').val() === auth.uid || root.child('ruchchess_arena').child('nc_games').child($pin).child('black').val() === auth.uid))",
+          ".write": "(auth != null && ((!data.exists() && newData.exists() && newData.parent().parent().child('nc_games').child($pin).exists() && (newData.parent().parent().child('nc_games').child($pin).child('white').val() === auth.uid || newData.parent().parent().child('nc_games').child($pin).child('black').val() === auth.uid) && (newData.child('white').val() === newData.parent().parent().child('nc_games').child($pin).child('white').val() && newData.child('black').val() === newData.parent().parent().child('nc_games').child($pin).child('black').val()) && newData.child('rev').val() === 1 && !newData.child('messages').exists()) || (data.exists() && newData.exists() && data.child('black').val() === '' && root.child('ruchchess_arena').child('nc_games').child($pin).child('black').val() === '' && root.child('ruchchess_arena').child('nc_games').child($pin).child('white').val() === auth.uid && newData.child('white').val() === newData.parent().parent().child('nc_games').child($pin).child('white').val() && newData.child('black').val() === newData.parent().parent().child('nc_games').child($pin).child('black').val() && newData.child('black').val() !== '' && newData.child('rev').val() === data.child('rev').val() + 1 && !newData.child('messages').exists()) || (data.exists() && newData.exists() && root.child('ruchchess_arena').child('nc_games').child($pin).exists() && (root.child('ruchchess_arena').child('nc_games').child($pin).child('white').val() === auth.uid || root.child('ruchchess_arena').child('nc_games').child($pin).child('black').val() === auth.uid) && root.child('ruchchess_arena').child('nc_games').child($pin).child('black').val() !== '' && newData.parent().parent().child('nc_games').child($pin).exists() && (newData.child('white').val() === newData.parent().parent().child('nc_games').child($pin).child('white').val() && newData.child('black').val() === newData.parent().parent().child('nc_games').child($pin).child('black').val()) && data.child('white').val() === newData.child('white').val() && data.child('black').val() === newData.child('black').val() && newData.child('rev').val() === data.child('rev').val() + 1) || (data.exists() && !newData.exists() && !newData.parent().parent().child('nc_games').child($pin).exists() && (auth.uid === 'fawOHjdMurYA3j6J9uD5gcOeNbH2' || (root.child('ruchchess_arena').child('nc_games').child($pin).exists() && (root.child('ruchchess_arena').child('nc_games').child($pin).child('white').val() === auth.uid || root.child('ruchchess_arena').child('nc_games').child($pin).child('black').val() === auth.uid)))) || (!data.exists() && !newData.exists() && !newData.parent().parent().child('nc_games').child($pin).exists() && (auth.uid === 'fawOHjdMurYA3j6J9uD5gcOeNbH2' || (root.child('ruchchess_arena').child('nc_games').child($pin).exists() && (root.child('ruchchess_arena').child('nc_games').child($pin).child('white').val() === auth.uid || root.child('ruchchess_arena').child('nc_games').child($pin).child('black').val() === auth.uid))))))",
+          ".validate": "newData.hasChildren(['white','black','rev']) && newData.child('white').isString() && newData.child('black').isString() && newData.child('rev').isNumber()",
+          "white": {
+            ".validate": true
+          },
+          "black": {
+            ".validate": true
+          },
+          "rev": {
+            ".validate": true
+          },
+          "messages": {
+            ".validate": true
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "nc_requests": {
+        ".read": "auth != null",
+        "$pin": {
+          ".write": "(auth != null && root.child('ruchchess_arena').child('nc_games').child($pin).exists() && !newData.exists() && (root.child('ruchchess_arena').child('nc_games').child($pin).child('white').val() === auth.uid || root.child('ruchchess_arena').child('nc_games').child($pin).child('black').val() === auth.uid || auth.uid === 'fawOHjdMurYA3j6J9uD5gcOeNbH2') && (!newData.parent().parent().child('nc_games').child($pin).exists() || newData.parent().parent().child('nc_games').child($pin).child('black').val() !== ''))",
+          "$uid": {
+            ".write": "(auth != null && (root.child('ruchchess_arena').child('nc_games').child($pin).exists() && newData.parent().parent().parent().child('nc_games').child($pin).exists() && root.child('ruchchess_arena').child('nc_games').child($pin).child('black').val() === '' && newData.parent().parent().parent().child('nc_games').child($pin).child('black').val() === '' && newData.parent().parent().parent().child('nc_games').child($pin).child('rev').val() === root.child('ruchchess_arena').child('nc_games').child($pin).child('rev').val() + 1) && ((!data.exists() && newData.exists() && auth.uid === $uid && root.child('ruchchess_arena').child('nc_games').child($pin).child('white').val() !== $uid && root.child('ruchchess_arena').child('nc_players').child($uid).child('activePin').val() === '' && newData.parent().parent().parent().child('nc_players').child($uid).child('activePin').val() === '' && !root.child('ruchchess_arena').child('nc_notices').child($uid).child($pin + '_request').exists()) || (data.exists() && !newData.exists() && (auth.uid === $uid || (root.child('ruchchess_arena').child('nc_games').child($pin).child('white').val() === auth.uid && newData.parent().parent().parent().child('nc_notices').child($uid).child($pin + '_request').child('kind').val() === 'rejected')))))",
+            ".validate": "(newData.hasChildren(['uid','at','rev']) && newData.child('uid').val() === $uid && newData.child('at').isNumber() && newData.child('at').val() === now && newData.child('rev').val() === 1)",
+            "uid": {
+              ".validate": true
+            },
+            "at": {
+              ".validate": true
+            },
+            "rev": {
+              ".validate": true
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      },
+      "nc_notices": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          "$id": {
+            ".write": "(auth != null && ((!newData.exists() && auth.uid === $uid) || (!data.exists() && newData.exists() && root.child('ruchchess_arena').child('nc_games').child(newData.child('pin').val()).exists() && (($id === newData.child('pin').val() + '_result' && (root.child('ruchchess_arena').child('nc_games').child(newData.child('pin').val()).child('white').val() === auth.uid || root.child('ruchchess_arena').child('nc_games').child(newData.child('pin').val()).child('black').val() === auth.uid || auth.uid === 'fawOHjdMurYA3j6J9uD5gcOeNbH2') && (root.child('ruchchess_arena').child('nc_games').child(newData.child('pin').val()).child('white').val() === $uid || root.child('ruchchess_arena').child('nc_games').child(newData.child('pin').val()).child('black').val() === $uid) && !newData.parent().parent().parent().child('nc_games').child(newData.child('pin').val()).exists() && root.child('ruchchess_arena').child('nc_players').child($uid).child('activePin').val() === newData.child('pin').val() && newData.parent().parent().parent().child('nc_players').child($uid).child('activePin').val() === '' && newData.parent().parent().parent().child('nc_players').child($uid).child('played').val() === root.child('ruchchess_arena').child('nc_players').child($uid).child('played').val() + 1 && ((newData.child('kind').val() === 'win' && newData.parent().parent().parent().child('nc_players').child($uid).child('wins').val() === root.child('ruchchess_arena').child('nc_players').child($uid).child('wins').val() + 1) || (newData.child('kind').val() === 'loss' && newData.parent().parent().parent().child('nc_players').child($uid).child('losses').val() === root.child('ruchchess_arena').child('nc_players').child($uid).child('losses').val() + 1) || (newData.child('kind').val() === 'draw' && newData.parent().parent().parent().child('nc_players').child($uid).child('draws').val() === root.child('ruchchess_arena').child('nc_players').child($uid).child('draws').val() + 1))) || ($id === newData.child('pin').val() + '_request' && root.child('ruchchess_arena').child('nc_requests').child(newData.child('pin').val()).child($uid).exists() && !newData.parent().parent().parent().child('nc_requests').child(newData.child('pin').val()).child($uid).exists() && (root.child('ruchchess_arena').child('nc_games').child(newData.child('pin').val()).child('white').val() === auth.uid || root.child('ruchchess_arena').child('nc_games').child(newData.child('pin').val()).child('black').val() === auth.uid || auth.uid === 'fawOHjdMurYA3j6J9uD5gcOeNbH2') && ((newData.child('kind').val() === 'accepted' && root.child('ruchchess_arena').child('nc_games').child(newData.child('pin').val()).child('white').val() === auth.uid && root.child('ruchchess_arena').child('nc_games').child(newData.child('pin').val()).child('black').val() === '' && newData.parent().parent().parent().child('nc_games').child(newData.child('pin').val()).exists() && (newData.parent().parent().parent().child('nc_games').child(newData.child('pin').val()).child('white').val() === $uid || newData.parent().parent().parent().child('nc_games').child(newData.child('pin').val()).child('black').val() === $uid) && newData.parent().parent().parent().child('nc_players').child($uid).child('activePin').val() === newData.child('pin').val()) || (newData.child('kind').val() === 'rejected' && root.child('ruchchess_arena').child('nc_games').child(newData.child('pin').val()).child('white').val() === auth.uid && root.child('ruchchess_arena').child('nc_games').child(newData.child('pin').val()).child('black').val() === '' && newData.parent().parent().parent().child('nc_games').child(newData.child('pin').val()).exists() && newData.parent().parent().parent().child('nc_games').child(newData.child('pin').val()).child('black').val() === '') || (newData.child('kind').val() === 'full' && root.child('ruchchess_arena').child('nc_games').child(newData.child('pin').val()).child('white').val() === auth.uid && root.child('ruchchess_arena').child('nc_games').child(newData.child('pin').val()).child('black').val() === '' && newData.parent().parent().parent().child('nc_games').child(newData.child('pin').val()).exists() && newData.parent().parent().parent().child('nc_games').child(newData.child('pin').val()).child('black').val() !== '' && newData.parent().parent().parent().child('nc_games').child(newData.child('pin').val()).child('white').val() !== $uid && newData.parent().parent().parent().child('nc_games').child(newData.child('pin').val()).child('black').val() !== $uid) || (newData.child('kind').val() === 'closed' && !newData.parent().parent().parent().child('nc_games').child(newData.child('pin').val()).exists())))))))",
+            ".validate": "(newData.hasChildren(['pin','kind','at','rev']) && newData.child('pin').isString() && newData.child('pin').val().matches(/^[A-Z0-9]{8}$/) && newData.child('kind').isString() && newData.child('at').isNumber() && newData.child('at').val() === now && newData.child('rev').val() === 1)",
+            "pin": {
+              ".validate": true
+            },
+            "kind": {
+              ".validate": true
+            },
+            "at": {
+              ".validate": true
+            },
+            "rev": {
+              ".validate": true
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    }
+  }
+}
+`;
+$('themeToggle').addEventListener('click',switchTheme);
+$('eventModal').addEventListener('cancel',e=>e.preventDefault());
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal()});
+setInterval(()=>document.querySelectorAll('[data-time]').forEach(el=>el.textContent=timeLabel(Number(el.dataset.time))),1000);
+function boot(){if(mode==='firebase'){render();connectFirebase().catch(showAuthError)}else{const existing=readJSON(SESSION,null,true);if(existing){user=existing;demoRefresh()}else render()}}
+boot();
+</script></body></html>
